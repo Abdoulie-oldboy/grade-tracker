@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMS Grade Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060910;--sf:#0d1117;--sf2:#161b22;--sf3:#1c2330;--ac:#58a6ff;--gr:#3fb950;--ye:#d29922;--re:#f85149;--pu:#bc8cff;--or:#ffa657;--te:#39d353;--tx:#e6edf3;--mu:#7d8590;--bo:rgba(88,166,255,0.12);--b2:rgba(255,255,255,0.06)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(88,166,255,0.07),transparent);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--sf)}::-webkit-scrollbar-thumb{background:var(--bo);border-radius:4px}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fu{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* LOGIN */
+#lp{position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--bg);overflow-y:auto;padding:20px}
+.orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none}
+.o1{width:380px;height:380px;background:rgba(88,166,255,.08);top:-100px;right:-100px;animation:fl 8s ease-in-out infinite}
+.o2{width:280px;height:280px;background:rgba(188,140,255,.08);bottom:0;left:-80px;animation:fl 8s ease-in-out infinite;animation-delay:-4s}
+.lw{position:relative;z-index:1;width:100%;max-width:450px;animation:fu .6s ease both}
+.ll{text-align:center;margin-bottom:22px}
+.li{width:62px;height:62px;background:linear-gradient(135deg,var(--ac),var(--pu));border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px;box-shadow:0 0 50px rgba(88,166,255,.3);animation:fl 4s ease-in-out infinite}
+.ll h1{font-size:19px;font-weight:900;letter-spacing:-.02em;margin-bottom:3px}
+.ll p{font-size:11px;color:var(--mu);font-family:'JetBrains Mono',monospace}
+.fb{display:inline-block;margin-top:7px;padding:3px 11px;background:rgba(63,185,80,.12);border:1px solid rgba(63,185,80,.25);border-radius:100px;font-size:10px;color:var(--gr);font-weight:700;font-family:'JetBrains Mono',monospace}
+.lc{background:var(--sf);border:1px solid var(--b2);border-radius:22px;padding:26px}
+.ltabs{display:flex;gap:4px;background:var(--sf2);border-radius:9px;padding:3px;margin-bottom:18px}
+.ltab{flex:1;padding:7px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;color:var(--mu);border:none;background:none;font-family:'Outfit',sans-serif;transition:all .2s;text-align:center}
+.ltab.on{background:var(--sf3);color:var(--tx);border:1px solid var(--bo)}
+.atit{font-size:18px;font-weight:800;margin-bottom:3px;letter-spacing:-.02em}
+.asub{font-size:11px;color:var(--mu);margin-bottom:18px}
+.fg{margin-bottom:11px}
+.fl{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;display:block}
+.fi,.fsel{width:100%;padding:11px 13px;background:var(--sf2);border:1px solid var(--b2);border-radius:9px;color:var(--tx);font-family:'Outfit',sans-serif;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}
+.fi:focus,.fsel:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(88,166,255,.1)}
+.fsel option{background:var(--sf2)}
+/* robot check */
+.rck{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--sf2);border:1px solid var(--b2);border-radius:9px;margin-bottom:11px;cursor:pointer;transition:border-color .2s}
+.rck:hover{border-color:var(--bo)}.rck.on{border-color:var(--gr);background:rgba(63,185,80,.05)}
+.rbox{width:20px;height:20px;border:2px solid var(--bo);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;background:var(--sf)}
+.rbox.on{background:var(--gr);border-color:var(--gr)}
+.abtn{width:100%;padding:12px;background:linear-gradient(135deg,var(--ac),var(--pu));border:none;border-radius:9px;color:#fff;font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;cursor:pointer;margin-top:13px;transition:opacity .2s,transform .1s}
+.abtn:hover{opacity:.9;transform:translateY(-1px)}
+.aerr{display:none;background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.25);border-radius:7px;padding:9px 12px;font-size:12px;color:var(--re);margin-top:8px;text-align:center}
+.aok{display:none;background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.25);border-radius:7px;padding:9px 12px;font-size:12px;color:var(--gr);margin-top:8px;text-align:center}
+.tnote{font-size:10px;color:var(--mu);text-align:center;margin-top:9px;line-height:1.5}
+.tlink{color:var(--ac);cursor:pointer;text-decoration:underline}
+
+/* MODAL */
+.mbg{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.mdl{background:var(--sf);border:1px solid var(--b2);border-radius:18px;max-width:540px;width:100%;max-height:80vh;display:flex;flex-direction:column}
+.mhd{padding:18px 20px 14px;border-bottom:1px solid var(--b2);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.mttl{font-size:15px;font-weight:800}
+.mclose{background:none;border:none;color:var(--mu);font-size:18px;cursor:pointer;padding:2px 5px}
+.mclose:hover{color:var(--tx)}
+.mbdy{padding:18px 20px;overflow-y:auto;font-size:12px;line-height:1.8;color:var(--mu)}
+.mbdy h3{color:var(--tx);font-size:12px;font-weight:700;margin:12px 0 5px}.mbdy h3:first-child{margin-top:0}
+.mbdy strong{color:var(--ac)}
+.mftr{padding:12px 20px;border-top:1px solid var(--b2);flex-shrink:0}
+
+/* PORTAL */
+#pp{display:none}
+header{position:sticky;top:0;z-index:50;background:rgba(6,9,16,.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--b2);padding:0 18px}
+.hi{max-width:1300px;margin:0 auto;height:52px;display:flex;align-items:center;justify-content:space-between;gap:9px}
+.brand{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.bicon{width:28px;height:28px;background:linear-gradient(135deg,var(--ac),var(--pu));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.bname{font-size:13px;font-weight:800;letter-spacing:-.02em}
+.bsub{font-size:9px;color:var(--mu);font-family:'JetBrains Mono',monospace}
+.nav{display:flex;gap:2px;background:var(--sf2);border:1px solid var(--b2);border-radius:9px;padding:3px;overflow-x:auto}
+.nb{padding:5px 9px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;color:var(--mu);border:none;background:none;font-family:'Outfit',sans-serif;transition:all .2s;white-space:nowrap}
+.nb:hover{color:var(--tx)}.nb.on{background:var(--sf3);color:var(--tx);border:1px solid var(--bo)}
+.hright{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.upill{display:flex;align-items:center;gap:7px;padding:4px 10px;background:var(--sf2);border:1px solid var(--b2);border-radius:100px}
+.uav{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--pu));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff}
+.unm{font-size:11px;font-weight:600}.uyr{font-size:9px;color:var(--mu)}
+.lgout{padding:4px 10px;background:rgba(248,81,73,.08);border:1px solid rgba(248,81,73,.2);border-radius:100px;color:var(--re);font-size:11px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;transition:background .2s}
+.lgout:hover{background:rgba(248,81,73,.18)}
+main{max-width:1300px;margin:0 auto;padding:18px;position:relative;z-index:1}
+.pg{display:none}.pg.on{display:block;animation:fi .25s ease}
+/* shared */
+.sh{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:15px;gap:10px}
+.sti{font-size:20px;font-weight:900;letter-spacing:-.03em}.ssub{font-size:11px;color:var(--mu);margin-top:2px}
+.card{background:var(--sf);border:1px solid var(--b2);border-radius:13px;padding:17px;transition:border-color .2s}
+.card:hover{border-color:var(--bo)}
+.ctit{font-size:12px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ac);display:inline-block;flex-shrink:0}
+.btn{background:linear-gradient(135deg,var(--ac),var(--pu));border:none;border-radius:8px;padding:8px 15px;color:#fff;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .2s,transform .1s;white-space:nowrap}
+.btn:hover{opacity:.9;transform:translateY(-1px)}
+.rbtn{padding:5px 11px;background:rgba(88,166,255,.1);border:1px solid rgba(88,166,255,.2);border-radius:7px;color:var(--ac);font-size:11px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;transition:background .2s}
+.rbtn:hover{background:rgba(88,166,255,.2)}
+.bdg{display:inline-block;padding:2px 7px;border-radius:100px;font-size:10px;font-weight:700}
+.bg{background:rgba(63,185,80,.12);color:var(--gr);border:1px solid rgba(63,185,80,.2)}
+.by{background:rgba(210,153,34,.12);color:var(--ye);border:1px solid rgba(210,153,34,.2)}
+.bre{background:rgba(248,81,73,.12);color:var(--re);border:1px solid rgba(248,81,73,.2)}
+.bb{background:rgba(88,166,255,.12);color:var(--ac);border:1px solid rgba(88,166,255,.2)}
+.bp{background:rgba(188,140,255,.12);color:var(--pu);border:1px solid rgba(188,140,255,.2)}
+.bo{background:rgba(255,166,87,.12);color:var(--or);border:1px solid rgba(255,166,87,.2)}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.fgrp{display:flex;flex-direction:column;gap:5px}
+.flbl{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.finp,.fsel2{background:var(--sf2);border:1px solid var(--b2);border-radius:8px;padding:9px 11px;color:var(--tx);font-family:'Outfit',sans-serif;font-size:12px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+.finp:focus,.fsel2:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(88,166,255,.1)}
+.fsel2 option{background:var(--sf2)}
+.dtbl{width:100%;border-collapse:collapse}
+.dtbl th{font-size:10px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);padding:0 10px 9px;text-align:left;border-bottom:1px solid var(--b2)}
+.dtbl td{padding:10px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.03)}
+.dtbl tr:last-child td{border-bottom:none}.dtbl tr:hover td{background:rgba(255,255,255,.02)}
+.delbtn{background:none;border:none;color:var(--mu);cursor:pointer;font-size:12px;padding:2px 5px;border-radius:5px;transition:color .2s}
+.delbtn:hover{color:var(--re);background:rgba(248,81,73,.1)}
+.plsng{animation:pl 1.5s ease-in-out infinite}
+.ibox{padding:9px 11px;background:var(--sf2);border-radius:7px;font-size:11px;color:var(--mu);line-height:1.6;margin-top:8px}
+.ibox strong{color:var(--ac)}
+
+/* OVERVIEW */
+.ovgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:15px}
+.ovc{background:var(--sf);border:1px solid var(--b2);border-radius:12px;padding:14px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.ovc:hover{transform:translateY(-2px);border-color:var(--bo)}
+.ovc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--bar)}
+.ovlbl{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--mu);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}
+.ovval{font-size:24px;font-weight:900;letter-spacing:-.03em;margin-bottom:3px}
+.ovmeta{font-size:11px;color:var(--mu)}
+.gband{background:linear-gradient(135deg,rgba(88,166,255,.05),rgba(188,140,255,.05));border:1px solid rgba(88,166,255,.15);border-radius:11px;padding:11px 15px;margin-bottom:13px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.gp{padding:4px 10px;border-radius:100px;font-size:11px;font-weight:700}
+.gps{background:rgba(88,166,255,.12);border:1px solid rgba(88,166,255,.2);color:var(--ac)}
+.gpm{background:rgba(210,153,34,.12);border:1px solid rgba(210,153,34,.2);color:var(--ye)}
+.gpe{background:rgba(188,140,255,.12);border:1px solid rgba(188,140,255,.2);color:var(--pu)}
+.smrow{display:grid;grid-template-columns:repeat(3,1fr) 2fr;gap:11px;margin-bottom:15px}
+.smc{background:var(--sf);border:1px solid var(--b2);border-radius:11px;padding:12px;text-align:center;position:relative;overflow:hidden}
+.smc.cur{border-color:rgba(88,166,255,.3)}
+.smc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--sc)}
+.smn{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--mu);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.smp{font-size:19px;font-weight:900;letter-spacing:-.02em}.smw{font-size:10px;color:var(--mu);margin-top:2px}
+
+/* COURSES */
+.cogrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:15px}
+.cocard{background:var(--sf);border:1px solid var(--b2);border-radius:12px;padding:14px;position:relative;overflow:hidden;transition:all .2s}
+.cocard:hover{border-color:var(--bo);transform:translateY(-2px)}
+.cocard.shp{border-color:rgba(255,166,87,.22)}
+.cocard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cc);border-radius:3px 0 0 3px}
+.cotop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px}
+.coname{font-size:13px;font-weight:800}.cometa{font-size:10px;color:var(--mu);font-family:'JetBrains Mono',monospace;margin-top:2px}
+.coavg{font-size:18px;font-weight:900;letter-spacing:-.02em}
+.gbars{display:flex;flex-direction:column;gap:5px;margin-top:7px}
+.gbrw{display:flex;align-items:center;gap:7px}
+.gbrl{font-size:10px;color:var(--mu);width:54px;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.gbrt{flex:1;height:4px;background:var(--sf3);border-radius:100px;overflow:hidden}
+.gbrf{height:100%;border-radius:100px;transition:width .8s ease}
+.gbrv{font-size:10px;font-family:'JetBrains Mono',monospace;width:32px;text-align:right;flex-shrink:0}
+.cofoot{margin-top:7px;padding:6px 8px;background:var(--sf2);border-radius:6px;font-size:11px;display:flex;justify-content:space-between;align-items:center}
+.stag{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;background:rgba(255,166,87,.1);border:1px solid rgba(255,166,87,.2);border-radius:100px;font-size:9px;color:var(--or);font-weight:700;margin-top:3px}
+
+/* AI PANEL */
+.aipnl{background:linear-gradient(135deg,rgba(88,166,255,.05),rgba(188,140,255,.05));border:1px solid rgba(88,166,255,.18);border-radius:12px;padding:15px;margin-bottom:15px}
+.aihdr{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.aiico{width:32px;height:32px;background:linear-gradient(135deg,var(--ac),var(--pu));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.aitit{font-size:13px;font-weight:800}.aisub{font-size:11px;color:var(--mu)}
+.ald{font-size:12px;color:var(--mu);font-style:italic;padding:5px 0}
+.aic .sg{background:var(--sf2);border-radius:8px;padding:10px 12px;margin-bottom:7px;border-left:3px solid var(--ac);font-size:12px;line-height:1.6}
+.aic .sg.wn{border-left-color:var(--ye)}.aic .sg.gd{border-left-color:var(--gr)}.aic .sg.ur{border-left-color:var(--re)}
+.aic .sg strong{font-size:10px;display:block;margin-bottom:3px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--ac)}
+.aic .sg.wn strong{color:var(--ye)}.aic .sg.gd strong{color:var(--gr)}.aic .sg.ur strong{color:var(--re)}
+
+/* CLINICAL Q */
+.cqcard{background:var(--sf);border:1px solid var(--b2);border-radius:12px;padding:16px;margin-bottom:11px;transition:border-color .2s}
+.cqcard:hover{border-color:var(--bo)}
+.cqtag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:100px;font-size:10px;font-weight:700;margin-bottom:9px}
+.cqq{font-size:13px;font-weight:700;line-height:1.6;margin-bottom:11px;color:var(--tx)}
+.cqopts{display:flex;flex-direction:column;gap:6px;margin-bottom:11px}
+.cqopt{padding:9px 12px;background:var(--sf2);border:1px solid var(--b2);border-radius:8px;font-size:12px;cursor:pointer;transition:all .2s;text-align:left;color:var(--tx);font-family:'Outfit',sans-serif}
+.cqopt:hover{border-color:var(--ac);background:rgba(88,166,255,.05)}
+.cqopt.cor{border-color:var(--gr);background:rgba(63,185,80,.08);color:var(--gr)}
+.cqopt.wrg{border-color:var(--re);background:rgba(248,81,73,.08);color:var(--re)}
+.cqopt.shc{border-color:var(--gr);background:rgba(63,185,80,.04)}
+.cqexp{padding:11px 13px;background:rgba(88,166,255,.07);border:1px solid rgba(88,166,255,.18);border-radius:8px;font-size:12px;line-height:1.7;display:none}
+.cqexp.vis{display:block;animation:fi .3s ease}
+.aidaily{display:inline-block;padding:2px 7px;background:linear-gradient(135deg,var(--ac),var(--pu));border-radius:100px;font-size:9px;font-weight:700;color:#fff;margin-left:7px}
+.cqtabs{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap}
+.cqtb{padding:5px 12px;border-radius:100px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--b2);background:var(--sf2);color:var(--mu);transition:all .2s;font-family:'Outfit',sans-serif}
+.cqtb.on{border-color:var(--ac);color:var(--ac);background:rgba(88,166,255,.08)}
+.cqscore{display:flex;align-items:center;gap:11px;padding:11px 13px;background:var(--sf2);border-radius:8px;margin-bottom:13px;font-size:12px}
+.cqsnum{font-size:20px;font-weight:900;font-family:'JetBrains Mono',monospace;color:var(--gr)}
+
+/* MOTIVATION */
+.dailymot{background:linear-gradient(135deg,rgba(88,166,255,.07),rgba(188,140,255,.07));border:1px solid rgba(88,166,255,.18);border-radius:12px;padding:16px 18px;margin-bottom:15px;text-align:center}
+.dml{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--mu);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.dmt{font-size:14px;font-weight:700;line-height:1.6;background:linear-gradient(135deg,var(--ac),var(--pu));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:5px}
+.dma{font-size:11px;color:var(--mu);font-family:'JetBrains Mono',monospace}
+.strow{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:11px;padding:9px;background:var(--sf2);border-radius:8px}
+.stnum{font-size:22px;font-weight:900;color:var(--or)}.stlbl{font-size:11px;color:var(--mu)}
+.motgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.motcard{border-radius:12px;padding:14px;cursor:pointer;transition:transform .2s}.motcard:hover{transform:translateY(-3px)}
+.motq{font-size:12px;font-weight:600;line-height:1.6;margin-bottom:7px;font-style:italic}
+.mota{font-size:10px;font-family:'JetBrains Mono',monospace;opacity:.55;text-transform:uppercase;letter-spacing:.06em}
+.motic{font-size:23px;margin-bottom:7px}
+.m1{background:linear-gradient(135deg,rgba(88,166,255,.1),rgba(88,166,255,.03));border:1px solid rgba(88,166,255,.2);color:var(--ac)}
+.m2{background:linear-gradient(135deg,rgba(63,185,80,.1),rgba(63,185,80,.03));border:1px solid rgba(63,185,80,.2);color:var(--gr)}
+.m3{background:linear-gradient(135deg,rgba(188,140,255,.1),rgba(188,140,255,.03));border:1px solid rgba(188,140,255,.2);color:var(--pu)}
+.m4{background:linear-gradient(135deg,rgba(255,166,87,.1),rgba(255,166,87,.03));border:1px solid rgba(255,166,87,.2);color:var(--or)}
+.m5{background:linear-gradient(135deg,rgba(210,153,34,.1),rgba(210,153,34,.03));border:1px solid rgba(210,153,34,.2);color:var(--ye)}
+.m6{background:linear-gradient(135deg,rgba(248,81,73,.1),rgba(248,81,73,.03));border:1px solid rgba(248,81,73,.2);color:var(--re)}
+
+/* TIMETABLE */
+.ttw{overflow-x:auto}
+.ttgrid{display:grid;grid-template-columns:62px repeat(5,1fr);gap:2px;background:var(--sf2);border-radius:11px;overflow:hidden;min-width:500px}
+.tth{background:var(--sf3);padding:8px 5px;font-size:10px;font-weight:700;text-align:center;color:var(--mu);font-family:'JetBrains Mono',monospace}
+.ttt{background:var(--sf3);padding:6px 3px;font-size:9px;color:var(--mu);font-family:'JetBrains Mono',monospace;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+.ttcell{background:var(--sf);padding:3px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.ttcls{border-radius:6px;padding:4px 5px;width:100%;text-align:center;font-size:9px;font-weight:700;line-height:1.3}
+
+/* ABOUT */
+.abhero{background:linear-gradient(135deg,rgba(88,166,255,.07),rgba(188,140,255,.07));border:1px solid rgba(88,166,255,.18);border-radius:15px;padding:24px;text-align:center;margin-bottom:16px}
+.abico{font-size:44px;margin-bottom:12px}.abtit{font-size:20px;font-weight:900;letter-spacing:-.02em;margin-bottom:5px}
+.absub{font-size:12px;color:var(--mu);line-height:1.6;max-width:440px;margin:0 auto}
+.fdcard{background:linear-gradient(135deg,rgba(88,166,255,.08),rgba(188,140,255,.08));border:1px solid rgba(88,166,255,.2);border-radius:13px;padding:18px;margin-bottom:15px;display:flex;align-items:center;gap:15px}
+.fdav{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--pu));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;flex-shrink:0}
+.fdn{font-size:15px;font-weight:800;margin-bottom:3px}.fdr{font-size:12px;color:var(--ac);margin-bottom:3px;font-family:'JetBrains Mono',monospace}
+.fdd{font-size:12px;color:var(--mu);line-height:1.5}
+.freen{background:rgba(63,185,80,.07);border:1px solid rgba(63,185,80,.2);border-radius:11px;padding:14px 16px;margin-bottom:15px;display:flex;align-items:flex-start;gap:11px}
+
+/* ADMIN */
+.admgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:15px}
+.admstat{background:var(--sf2);border-radius:9px;padding:13px;text-align:center}
+.admsn{font-size:22px;font-weight:900;margin-bottom:3px}.admsl{font-size:11px;color:var(--mu)}
+.utbl{width:100%;border-collapse:collapse}
+.utbl th{font-size:10px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;color:var(--mu);padding:0 9px 9px;text-align:left;border-bottom:1px solid var(--b2)}
+.utbl td{padding:9px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.03)}
+.utbl tr:last-child td{border-bottom:none}
+
+.pdayh{font-size:11px;font-weight:800;color:var(--ac);margin:11px 0 6px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
+
+@media(max-width:768px){
+  header{padding:0 10px}.hi{flex-wrap:wrap;height:auto;padding:7px 0;gap:6px}.nav{order:3;width:100%}
+  main{padding:12px}.ovgrid,.smrow{grid-template-columns:repeat(2,1fr)}.cogrid,.motgrid{grid-template-columns:1fr}.fgrid{grid-template-columns:1fr 1fr}.admgrid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- T&C MODAL -->
+<div id="tcmod" class="mbg" style="display:none">
+  <div class="mdl"><div class="mhd"><div class="mttl">📜 Terms &amp; Conditions</div><button class="mclose" onclick="document.getElementById('tcmod').style.display='none'">✕</button></div>
+  <div class="mbdy">
+    <h3>1. About This Platform</h3>BMS Grade Tracker is a <strong>free, non-commercial academic tool</strong> for medical and biomedical science students. No advertisements. No fees. Free always.
+    <h3>2. Data Privacy &amp; Storage</h3>All your data — name, email, grades, timetable — is stored <strong>locally in your browser only</strong>. It never leaves your device. No server receives your data. No third party can access it. The platform owner cannot view your grades.
+    <h3>3. No Ads Policy</h3>This platform is <strong>completely ad-free</strong>. No advertisements, sponsored content, or promotional material. User data is never sold. Ever.
+    <h3>4. Data Loss Disclaimer</h3>Data is stored locally. Clearing browser cache or switching devices may cause data loss. Keep your own records as backup. The platform is not liable for data loss.
+    <h3>5. Academic Integrity</h3>All clinical questions are for educational purposes only — not a substitute for formal medical education or clinical guidance.
+    <h3>6. Use of AI</h3>AI features use the Anthropic Claude API for educational support only. Always verify clinical information with your lecturers and textbooks.
+    <h3>7. No Warranty</h3>Provided "as is" for educational purposes. No warranties on completeness or accuracy of calculations or AI-generated content.
+    <h3>8. Ownership</h3>Created and maintained by a medical student at the University of The Gambia. All rights reserved. Unauthorised redistribution is prohibited.
+    <h3>9. Changes</h3>Terms may be updated periodically. Continued use constitutes acceptance.
+  </div>
+  <div class="mftr"><button class="btn" onclick="document.getElementById('tcmod').style.display='none'" style="width:100%">I Understand — Close</button></div></div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div id="admmod" class="mbg" style="display:none">
+  <div class="mdl" style="max-width:660px"><div class="mhd"><div class="mttl">🔐 Admin Panel — Founder Access</div><button class="mclose" onclick="document.getElementById('admmod').style.display='none'">✕</button></div>
+  <div id="admlw" style="padding:18px 20px">
+    <div style="font-size:13px;margin-bottom:13px;color:var(--mu)">Enter founder credentials to access the admin panel.</div>
+    <div class="fg"><label class="fl">Admin Email</label><input class="fi" id="adme" type="email" placeholder="Founder email"></div>
+    <div class="fg"><label class="fl">Admin Password</label><input class="fi" id="admp" type="password" placeholder="Founder password"></div>
+    <button class="btn" onclick="admLogin()" style="width:100%;margin-top:8px">Access Admin Panel →</button>
+    <div class="aerr" id="admerr" style="margin-top:9px">❌ Incorrect founder credentials.</div>
+  </div>
+  <div id="admcw" style="display:none;padding:18px 20px">
+    <div class="admgrid" id="admst"></div>
+    <div style="font-size:11px;font-weight:700;color:var(--mu);margin-bottom:9px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.06em">Registered Users</div>
+    <div style="overflow-x:auto"><table class="utbl"><thead><tr><th>Name</th><th>Email</th><th>Year</th><th>Grades</th><th>Joined</th></tr></thead><tbody id="admusr"></tbody></table></div>
+  </div></div>
+</div>
+
+<!-- EDIT GRADE MODAL -->
+<div id="editmod" class="mbg" style="display:none">
+  <div class="mdl" style="max-width:420px">
+    <div class="mhd"><div class="mttl">✏️ Edit Grade</div><button class="mclose" onclick="document.getElementById('editmod').style.display='none'">✕</button></div>
+    <div style="padding:18px 20px">
+      <div style="font-size:12px;color:var(--mu);margin-bottom:14px">Update the score or topic for this grade entry.</div>
+      <input type="hidden" id="editid">
+      <div class="fg"><label class="fl">Course (read-only)</label><input class="fi" id="editco" type="text" readonly style="opacity:.5;cursor:not-allowed"></div>
+      <div class="fg"><label class="fl">Type (read-only)</label><input class="fi" id="editty" type="text" readonly style="opacity:.5;cursor:not-allowed"></div>
+      <div class="fg"><label class="fl">Topic / Description</label><input class="fi" id="edittp" type="text" placeholder="e.g. Enzyme Kinetics"></div>
+      <div class="fg"><label class="fl">Score (%)</label><input class="fi" id="editsc" type="number" min="0" max="100" placeholder="Enter correct score"></div>
+      <button type="button" class="abtn" onclick="saveEdit()" style="margin-top:4px">Save Changes</button>
+      <div class="aerr" id="editerr" style="margin-top:9px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="lp">
+  <div class="orb o1"></div><div class="orb o2"></div>
+  <div class="lw">
+    <div class="ll">
+      <div class="li">🧬</div>
+      <h1>BMS Grade Tracker</h1>
+      <p>University of The Gambia · School of Medicine &amp; Allied Health Sciences</p>
+      <div class="fb">✅ 100% Free · No Ads · No Fees · Open to All Years · Ever</div>
+    </div>
+    <div class="lc">
+      <div class="ltabs">
+        <button class="ltab on" onclick="swAuth('in',this)">Sign In</button>
+        <button class="ltab" onclick="swAuth('up',this)">Create Account</button>
+      </div>
+      <!-- SIGN IN -->
+      <div id="ain">
+        <div class="atit">Welcome back 👋</div><div class="asub">Sign in with your email and password</div>
+        <div class="fg"><label class="fl">Email Address</label><input class="fi" id="liem" type="email" placeholder="yourname@email.com" autocomplete="email"></div>
+        <div class="fg"><label class="fl">Password</label><input class="fi" id="lipw" type="password" placeholder="Your password"></div>
+        <button type="button" class="abtn" onclick="doLogin()">Sign In →</button>
+        <div class="aerr" id="lierr">❌ Incorrect email or password.</div>
+        <div class="tnote">By signing in you agree to our <span class="tlink" onclick="document.getElementById('tcmod').style.display='flex'">Terms &amp; Conditions</span></div>
+      </div>
+      <!-- SIGN UP -->
+      <div id="aup" style="display:none">
+        <div class="atit">Create Account ✨</div><div class="asub">Free forever · No credit card · Open to all years</div>
+        <div class="fg"><label class="fl">Full Name</label><input class="fi" id="runm" type="text" placeholder="Your full name"></div>
+        <div class="fg"><label class="fl">Email Address</label><input class="fi" id="ruem" type="email" placeholder="yourname@email.com"></div>
+        <div class="fg"><label class="fl">Year of Study</label><select class="fsel" id="ruyr"><option value="Year 1">Year 1</option><option value="Year 2" selected>Year 2</option><option value="Year 3">Year 3</option><option value="Year 4">Year 4</option><option value="Year 5">Year 5</option></select></div>
+        <div class="fg"><label class="fl">Password</label><input class="fi" id="rupw" type="password" placeholder="Min 4 characters"></div>
+        <div class="fg"><label class="fl">Confirm Password</label><input class="fi" id="rupw2" type="password" placeholder="Repeat password"></div>
+        <div class="rck" id="rckw" onclick="togRob()"><div class="rbox" id="rboxel"></div><div style="font-size:13px;font-weight:500">I am not a robot</div><div style="margin-left:auto;font-size:18px;opacity:.4">🤖</div></div>
+        <div style="font-size:10px;color:var(--mu);margin-bottom:7px;line-height:1.5">By creating an account you agree to our <span class="tlink" onclick="document.getElementById('tcmod').style.display='flex'">Terms &amp; Conditions</span>. Your data stays on your device only.</div>
+        <button type="button" class="abtn" onclick="doRegister()">Create Free Account →</button>
+        <div class="aerr" id="ruerr"></div>
+        <div class="aok" id="ruok">✅ Account created! You can now sign in.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PORTAL -->
+<div id="pp">
+  <header>
+    <div class="hi">
+      <div class="brand"><div class="bicon">🧬</div><div><div class="bname">BMS Grade Tracker</div><div class="bsub">UTG · School of Medicine</div></div></div>
+      <div class="nav">
+        <button class="nb on" onclick="goPage('ov',this)">📊 Overview</button>
+        <button class="nb" onclick="goPage('co',this)">📚 Courses</button>
+        <button class="nb" onclick="goPage('cq',this)">🏥 Clinical Q</button>
+        <button class="nb" onclick="goPage('ai',this)">🤖 AI Coach</button>
+        <button class="nb" onclick="goPage('tt',this)">🗓 Timetable</button>
+        <button class="nb" onclick="goPage('pl',this)">📅 Study Plan</button>
+        <button class="nb" onclick="goPage('mo',this)">💪 Motivation</button>
+        <button class="nb" onclick="goPage('ab',this)">ℹ️ About</button>
+      </div>
+      <div class="hright">
+        <div class="upill"><div class="uav" id="hav">?</div><div><div class="unm" id="hnm">Student</div><div class="uyr" id="hyr">Year 1</div></div></div>
+        <button class="lgout" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+  </header>
+  <main>
+
+    <!-- OVERVIEW -->
+    <div id="pov" class="pg on">
+      <div class="sh"><div><div class="sti">Academic Overview</div><div class="ssub">University of The Gambia · School of Medicine &amp; Allied Health Sciences</div></div><button class="btn" onclick="goPage('co',document.querySelectorAll('.nb')[1])">+ Log Grade</button></div>
+      <div class="gband"><span style="font-size:11px;font-weight:700;color:var(--mu)">GRADE STRUCTURE:</span><div class="gp gps">📋 Seminar avg = 25%</div><span style="color:var(--mu)">+</span><div class="gp gpm">📝 Midterm avg = 25%</div><span style="color:var(--mu)">+</span><div class="gp gpe">📖 Exam = 50%</div><span style="color:var(--mu)">=</span><span style="font-size:11px;font-weight:700">Semester × 10%</span><span style="font-size:11px;color:var(--mu);font-family:'JetBrains Mono',monospace">| 3 Sems(30%) + Prof.Exam(70%) = 100%</span></div>
+      <div class="ovgrid">
+        <div class="ovc" style="--bar:linear-gradient(90deg,var(--ac),var(--pu))"><div class="ovlbl">Semester Avg</div><div class="ovval" id="ovavg" style="color:var(--ac)">—</div><div class="ovmeta">All courses</div></div>
+        <div class="ovc" style="--bar:linear-gradient(90deg,var(--gr),var(--te))"><div class="ovlbl">Seminars</div><div class="ovval" id="ovsem" style="color:var(--gr)">0</div><div class="ovmeta">Averaged → 25%</div></div>
+        <div class="ovc" style="--bar:linear-gradient(90deg,var(--ye),var(--or))"><div class="ovlbl">Midterms</div><div class="ovval" id="ovmid" style="color:var(--ye)">0</div><div class="ovmeta">Averaged → 25%</div></div>
+        <div class="ovc" style="--bar:linear-gradient(90deg,var(--pu),var(--re))"><div class="ovlbl">Courses Active</div><div class="ovval" id="ovco" style="color:var(--pu)">0</div><div class="ovmeta">of 14 total</div></div>
+      </div>
+      <div class="smrow">
+        <div class="smc cur" style="--sc:linear-gradient(90deg,var(--ac),var(--pu))"><div class="smn">Semester 1</div><div class="smp" id="s1sc" style="color:var(--ac)">—</div><div class="smw">× 10% of final</div><div style="margin-top:5px"><span class="bdg bb">Current</span></div></div>
+        <div class="smc" style="--sc:linear-gradient(90deg,var(--ye),var(--or))"><div class="smn">Semester 2</div><div class="smp" style="color:var(--mu)">—</div><div class="smw">× 10% of final</div><div style="margin-top:5px"><span class="bdg by">Upcoming</span></div></div>
+        <div class="smc" style="--sc:linear-gradient(90deg,var(--pu),var(--re))"><div class="smn">Semester 3</div><div class="smp" style="color:var(--mu)">—</div><div class="smw">× 10% of final</div><div style="margin-top:5px"><span class="bdg bp">Future</span></div></div>
+        <div class="smc" style="--sc:linear-gradient(90deg,var(--re),var(--or));border-color:rgba(248,81,73,.25)"><div class="smn">Professional Exam</div><div class="smp" style="color:var(--re);font-size:17px">70%</div><div class="smw">of final grade</div><div style="margin-top:5px"><span class="bdg bre">The Big One</span></div></div>
+      </div>
+      <div class="card" style="margin-bottom:13px"><div class="ctit"><span class="dot"></span> Course Performance</div><div id="ringsct" style="display:grid;grid-template-columns:repeat(4,1fr);gap:11px"><div style="text-align:center;color:var(--mu);font-size:12px;grid-column:1/-1;padding:12px 0">No grades yet — go to <strong style="color:var(--ac)">Courses</strong> to log your first grade.</div></div></div>
+      <div id="weakal" style="display:none" class="aipnl"><div class="aihdr"><div class="aiico">⚠️</div><div><div class="aitit">Courses Needing Urgent Attention</div><div class="aisub">Below 65%</div></div></div><div id="weakct" class="aic"></div></div>
+      <div class="card" style="margin-bottom:13px"><div class="ctit"><span class="dot" style="background:var(--gr)"></span> Recent Grades</div><div id="reclist"><div style="text-align:center;color:var(--mu);font-size:12px;padding:12px 0">No grades logged yet.</div></div></div>
+      <div class="dailymot"><div class="dml">💬 Quote of the Day</div><div class="dmt" id="dqtext"></div><div class="dma" id="dqauth"></div></div>
+    </div>
+
+    <!-- COURSES -->
+    <div id="pco" class="pg">
+      <div class="sh"><div><div class="sti">Course Grades</div><div class="ssub">Log every seminar, midterm, and exam score</div></div></div>
+      <div style="background:rgba(255,166,87,.07);border:1px solid rgba(255,166,87,.22);border-radius:10px;padding:11px 13px;margin-bottom:13px;font-size:12px;line-height:1.7"><strong style="color:var(--or)">⚡ Anatomy, Histology &amp; Embryology — Shared Paper:</strong> These three share the same midterm and exam paper. Logging one score applies to all three automatically. Seminars are still logged separately per course.</div>
+      <div class="card" style="margin-bottom:13px">
+        <div class="ctit">➕ Log a New Grade</div>
+        <div class="fgrid">
+          <div class="fgrp"><label class="flbl">Course</label><select class="fsel2" id="fco" onchange="onCCh()"><option value="">Select course...</option><option>Biochemistry</option><option>Physiology</option><option>Embryology</option><option>Histology</option><option>Anatomy</option><option>French</option><option>Community Medicine</option><option>Biostatistics</option><option>Histopathology</option><option>Bio-Analytical Methods</option><option>Introduction to MLS</option><option>Introduction to Pharmacy</option><option>Pharmacognosy</option><option>Pharmaceutical Chemistry</option></select></div>
+          <div class="fgrp"><label class="flbl">Type</label><select class="fsel2" id="fty" onchange="onCCh()"><option value="seminar">Seminar (averaged = 25%)</option><option value="midterm">Midterm Test (averaged = 25%)</option><option value="exam">Final Exam (= 50%)</option></select></div>
+          <div class="fgrp"><label class="flbl">Score (%)</label><input class="finp" id="fsc" type="number" min="0" max="100" placeholder="e.g. 78"></div>
+          <div class="fgrp"><label class="flbl">Topic / Description</label><input class="finp" id="ftp" type="text" placeholder="e.g. Enzyme Kinetics"></div>
+          <div class="fgrp"><label class="flbl">Date</label><input class="finp" id="fdt" type="date"></div>
+          <div class="fgrp" style="justify-content:flex-end"><label class="flbl">&nbsp;</label><button class="btn" onclick="addGrade()" style="width:100%">Save Grade</button></div>
+        </div>
+        <div id="shnotice" style="display:none" class="ibox">📌 <strong>Shared paper:</strong> This <span id="shtype">score</span> will be logged for <strong>Anatomy, Histology &amp; Embryology</strong> simultaneously.</div>
+        <div class="ibox">ℹ️ <strong>How averaging works:</strong> Every individual score is saved. At semester end, all seminar scores are averaged = 25%, all midterm scores averaged = 25%. Every score matters.</div>
+      </div>
+      <div class="cogrid" id="cogrid"></div>
+      <div class="card"><div class="ctit"><span class="dot" style="background:var(--pu)"></span> Full Grade Log</div><div style="overflow-x:auto"><table class="dtbl"><thead><tr><th>Course</th><th>Type</th><th>Topic</th><th>Score</th><th>Date</th><th>Note</th><th>Actions</th></tr></thead><tbody id="glog"></tbody></table></div></div>
+    </div>
+
+    <!-- CLINICAL QUESTIONS -->
+    <div id="pcq" class="pg">
+      <div class="sh"><div><div class="sti">Clinical Questions 🏥</div><div class="ssub">Daily AI question + fixed question bank per course</div></div><button class="rbtn" onclick="loadCQ()">🔄 New Questions</button></div>
+      <div class="cqscore">
+        <div><div class="cqsnum" id="cqsnum">0</div><div style="font-size:11px;color:var(--mu)">Correct today</div></div>
+        <div style="width:1px;height:34px;background:var(--b2)"></div>
+        <div><div style="font-size:18px;font-weight:900;color:var(--ye)" id="cqtnum">0</div><div style="font-size:11px;color:var(--mu)">Total answered</div></div>
+        <div style="width:1px;height:34px;background:var(--b2)"></div>
+        <div style="flex:1"><div style="font-size:11px;color:var(--mu);margin-bottom:4px">Accuracy</div><div style="height:5px;background:var(--sf3);border-radius:100px;overflow:hidden"><div id="cqabar" style="height:100%;background:linear-gradient(90deg,var(--gr),var(--te));border-radius:100px;width:0%;transition:width .5s"></div></div></div>
+      </div>
+      <div class="cqtabs" id="cqtabs"></div>
+      <div id="dailycqw"></div>
+      <div id="fixedcqw"></div>
+    </div>
+
+    <!-- AI COACH -->
+    <div id="pai" class="pg">
+      <div class="sh"><div><div class="sti">AI Academic Coach</div><div class="ssub">Personalised suggestions based on your real grade data</div></div><button class="rbtn" onclick="runAI()">🔄 Refresh</button></div>
+      <div class="aipnl"><div class="aihdr"><div class="aiico plsng">🤖</div><div><div class="aitit">Claude Academic Coach</div><div class="aisub">Powered by Claude AI · Analysing your grades</div></div></div><div id="aiout" class="aic"><div class="ald">Add grades first to get personalised AI suggestions.</div></div></div>
+      <div class="card" style="margin-bottom:13px">
+        <div class="ctit"><span class="dot" style="background:var(--ye)"></span> Exam Score Calculator</div>
+        <div style="font-size:12px;color:var(--mu);margin-bottom:10px">What exam score do you need to hit your target semester grade?</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <div class="fgrp"><label class="flbl">Course</label><select class="fsel2" id="pjco"><option value="">Select...</option><option>Biochemistry</option><option>Physiology</option><option>Embryology</option><option>Histology</option><option>Anatomy</option><option>French</option><option>Community Medicine</option><option>Biostatistics</option><option>Histopathology</option><option>Bio-Analytical Methods</option><option>Introduction to MLS</option><option>Introduction to Pharmacy</option><option>Pharmacognosy</option><option>Pharmaceutical Chemistry</option></select></div>
+          <div class="fgrp"><label class="flbl">Target %</label><input class="finp" id="pjt" type="number" min="0" max="100" placeholder="e.g. 75"></div>
+          <div class="fgrp" style="justify-content:flex-end"><label class="flbl">&nbsp;</label><button class="btn" onclick="calcProj()" style="width:100%">Calculate</button></div>
+        </div>
+        <div id="pjres" style="display:none;background:var(--sf2);border-radius:9px;padding:12px 13px;font-size:13px;margin-top:10px;line-height:1.7"></div>
+      </div>
+      <div class="card"><div class="ctit"><span class="dot" style="background:var(--or)"></span> Seminar Coverage Per Course</div><div style="font-size:12px;color:var(--mu);margin-bottom:10px">All seminar scores per course — each one feeds into the averaged 25% component.</div><div id="semcov"></div></div>
+    </div>
+
+    <!-- TIMETABLE -->
+    <div id="ptt" class="pg">
+      <div class="sh"><div><div class="sti">Weekly Timetable</div><div class="ssub">Build your class and seminar schedule</div></div></div>
+      <div class="card" style="margin-bottom:13px">
+        <div class="ctit"><span class="dot" style="background:var(--te)"></span> Add Class</div>
+        <div class="fgrid">
+          <div class="fgrp"><label class="flbl">Course</label><select class="fsel2" id="ttco"><option value="">Select...</option><option>Biochemistry</option><option>Physiology</option><option>Embryology</option><option>Histology</option><option>Anatomy</option><option>French</option><option>Community Medicine</option><option>Biostatistics</option><option>Histopathology</option><option>Bio-Analytical Methods</option><option>Introduction to MLS</option><option>Introduction to Pharmacy</option><option>Pharmacognosy</option><option>Pharmaceutical Chemistry</option></select></div>
+          <div class="fgrp"><label class="flbl">Day</label><select class="fsel2" id="ttd"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option></select></div>
+          <div class="fgrp"><label class="flbl">Time</label><select class="fsel2" id="ttt"><option value="0">08:00–09:00</option><option value="1">09:00–10:00</option><option value="2">10:00–11:00</option><option value="3">11:00–12:00</option><option value="4">13:00–14:00</option><option value="5">14:00–15:00</option><option value="6">15:00–16:00</option></select></div>
+          <div class="fgrp"><label class="flbl">Type</label><select class="fsel2" id="ttty"><option>Lecture</option><option>Seminar</option><option>Practical</option><option>Tutorial</option></select></div>
+          <div class="fgrp"><label class="flbl">Venue</label><input class="finp" id="ttv" type="text" placeholder="e.g. Hall A"></div>
+          <div class="fgrp" style="justify-content:flex-end"><label class="flbl">&nbsp;</label><button class="btn" onclick="addTT()" style="width:100%">Add</button></div>
+        </div>
+      </div>
+      <div class="card ttw"><div class="ctit"><span class="dot"></span> Weekly Schedule</div><div class="ttgrid" id="ttgrid"></div></div>
+    </div>
+
+    <!-- STUDY PLAN -->
+    <div id="ppl" class="pg">
+      <div class="sh"><div><div class="sti">Study Plan</div><div class="ssub">AI-generated 7-day plan based on your grades</div></div><button class="rbtn" onclick="genPlan()">🔄 Regenerate</button></div>
+      <div class="aipnl" style="margin-bottom:13px"><div class="aihdr"><div class="aiico">📅</div><div><div class="aitit">7-Day Study Plan</div><div class="aisub">Prioritised by weak courses and upcoming seminars</div></div></div><div id="planout" class="aic"><div class="ald">Add grades and timetable to generate your plan.</div></div></div>
+      <div class="card"><div class="ctit"><span class="dot" style="background:var(--gr)"></span> Upcoming Seminars</div><div id="upsem" style="color:var(--mu);font-size:12px;padding:5px 0">Add your timetable to see upcoming seminars here.</div></div>
+    </div>
+
+    <!-- MOTIVATION -->
+    <div id="pmo" class="pg">
+      <div class="sh"><div><div class="sti">Stay Motivated 💪</div><div class="ssub">Your daily fuel — you are on your way to becoming a doctor</div></div></div>
+      <div class="dailymot"><div class="dml">🌅 Today's Quote</div><div class="dmt" id="motqt"></div><div class="dma" id="motau"></div><div class="strow"><div><div class="stnum" id="strkn">1</div><div class="stlbl">Day Streak 🔥</div></div><div style="width:1px;height:32px;background:var(--b2)"></div><div><div style="font-size:18px;font-weight:900;color:var(--pu)">🎓</div><div class="stlbl">Future Doctor</div></div><div style="width:1px;height:32px;background:var(--b2)"></div><div><div style="font-size:18px;font-weight:900;color:var(--gr)">🌍</div><div class="stlbl">Serve The Gambia</div></div></div></div>
+      <div style="font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;font-family:'JetBrains Mono',monospace;margin-bottom:10px">Words to carry you through</div>
+      <div class="motgrid" id="motgrid"></div>
+      <div class="card" style="margin-top:13px;text-align:center;padding:22px"><div style="font-size:26px;margin-bottom:9px">🌍</div><div style="font-size:14px;font-weight:800;margin-bottom:6px;background:linear-gradient(135deg,var(--ac),var(--gr));-webkit-background-clip:text;-webkit-text-fill-color:transparent">You are studying medicine in The Gambia.</div><div style="font-size:12px;color:var(--mu);line-height:1.8;max-width:440px;margin:0 auto">That alone means you are exceptional. The late nights are real. The seminars are many. But every score you log, every concept you master is a step toward the day you put on your white coat and serve your community. Don't stop.</div></div>
+    </div>
+
+    <!-- ABOUT -->
+    <div id="pab" class="pg">
+      <div class="abhero"><div class="abico">🧬</div><div class="abtit">BMS Grade Tracker</div><div class="absub">A free, student-built academic tool for medical and biomedical science students at the University of The Gambia. No ads. No fees. No data shared. Open to all years — Year 1 through final year.</div><div style="margin-top:13px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><span class="bdg bg">✅ 100% Free</span><span class="bdg bb">🔒 Local Storage Only</span><span class="bdg bp">🚫 No Advertisements</span><span class="bdg bo">🎓 Open to All Years</span></div></div>
+      <div class="fdcard"><div class="fdav">MS</div><div><div class="fdn">Medical Student</div><div class="fdr">Founder &amp; Developer</div><div class="fdd">Created by a medical student to help fellow students — from Year 1 to final year — track grades, prepare for seminars, practise clinical questions, and stay motivated throughout their medical education journey.</div></div></div>
+      <div class="freen"><div style="font-size:22px">🆓</div><div><div style="font-size:13px;font-weight:700;margin-bottom:3px;color:var(--gr)">This platform is completely free — forever</div><div style="font-size:12px;color:var(--mu);line-height:1.6">No subscription fees, no premium tiers, no advertisements, no data sold to anyone. Built for students, by a student. It will remain free for all students at UTG and beyond.</div></div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:14px">
+        <div class="card" style="text-align:center;padding:14px"><div style="font-size:22px;margin-bottom:7px">📊</div><div style="font-size:12px;font-weight:700;margin-bottom:3px">Grade Tracking</div><div style="font-size:11px;color:var(--mu)">Log every seminar, midterm &amp; exam across all 8 courses</div></div>
+        <div class="card" style="text-align:center;padding:14px"><div style="font-size:22px;margin-bottom:7px">🏥</div><div style="font-size:12px;font-weight:700;margin-bottom:3px">Clinical Questions</div><div style="font-size:11px;color:var(--mu)">Daily AI question + fixed question bank per course with explanations</div></div>
+        <div class="card" style="text-align:center;padding:14px"><div style="font-size:22px;margin-bottom:7px">🤖</div><div style="font-size:12px;font-weight:700;margin-bottom:3px">AI Coach</div><div style="font-size:11px;color:var(--mu)">Personalised study suggestions &amp; 7-day plans</div></div>
+      </div>
+      <div class="card" style="margin-bottom:14px;border-color:rgba(88,166,255,.25)">
+        <div class="ctit"><span class="dot" style="background:var(--ac)"></span> 🚀 How to Push Updates to Everyone (GitHub Pages)</div>
+        <div style="font-size:12px;color:var(--mu);line-height:1.9">
+          <strong style="color:var(--tx);display:block;margin-bottom:8px">One-time setup:</strong>
+          1. Go to <strong style="color:var(--ac)">github.com</strong> and create a free account<br>
+          2. Create a new repository → name it <strong style="color:var(--ac)">grade-tracker</strong><br>
+          3. Upload <strong style="color:var(--ac)">grade_tracker.html</strong> to the repository<br>
+          4. Go to Settings → Pages → Source: main branch → Save<br>
+          5. Your live URL will be: <strong style="color:var(--ac)">yourusername.github.io/grade-tracker</strong><br>
+          6. Share this URL with all your mates — everyone uses the same link<br><br>
+          <strong style="color:var(--tx);display:block;margin-bottom:8px">Every time you update:</strong>
+          1. Get the new <strong style="color:var(--ac)">grade_tracker.html</strong> file<br>
+          2. Go to your GitHub repository<br>
+          3. Click the existing file → Edit (pencil icon) → paste new content → Commit<br>
+          4. <strong style="color:var(--gr)">Everyone who visits the URL automatically gets the update immediately ✅</strong><br><br>
+          <span style="font-size:11px;color:var(--mu)">💡 No coding needed. All data stays local on each person's device. Updates only change the app features, never the users' saved grades.</span>
+        </div>
+      </div> · Created by a Medical Student · University of The Gambia<br>All rights reserved. Unauthorised reproduction or redistribution is prohibited.<br><span class="tlink" onclick="document.getElementById('tcmod').style.display='flex'">View Terms &amp; Conditions</span></div></div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ===== CONSTANTS =====
+const CRS=['Biochemistry','Physiology','Embryology','Histology','Anatomy','French','Community Medicine','Biostatistics','Histopathology','Bio-Analytical Methods','Introduction to MLS','Introduction to Pharmacy','Pharmacognosy','Pharmaceutical Chemistry'];
+const SHD=['Anatomy','Histology','Embryology'];
+const CL={'Biochemistry':'#58a6ff','Physiology':'#3fb950','Embryology':'#bc8cff','Histology':'#ffa657','Anatomy':'#f85149','French':'#39d353','Community Medicine':'#d29922','Biostatistics':'#79c0ff','Histopathology':'#e879f9','Bio-Analytical Methods':'#06b6d4','Introduction to MLS':'#84cc16','Introduction to Pharmacy':'#f43f5e','Pharmacognosy':'#a3e635','Pharmaceutical Chemistry':'#fb923c'};
+const IC={'Biochemistry':'🧪','Physiology':'🫀','Embryology':'🥚','Histology':'🔬','Anatomy':'🦴','French':'🇫🇷','Community Medicine':'🏥','Biostatistics':'📊','Histopathology':'🔭','Bio-Analytical Methods':'⚗️','Introduction to MLS':'🏨','Introduction to Pharmacy':'💊','Pharmacognosy':'🌿','Pharmaceutical Chemistry':'⚗️'};
+const TMS=['08:00–09:00','09:00–10:00','10:00–11:00','11:00–12:00','13:00–14:00','14:00–15:00','15:00–16:00'];
+const DWK=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+const ADME='abdouliejallow@bms.utg.gm',ADMP='UTG@BMS#Founder2025';
+const QTS=[
+  {t:"The secret of getting ahead is getting started.",a:"Mark Twain"},
+  {t:"Medicine is learned at the bedside, not in the classroom.",a:"Sir William Osler"},
+  {t:"Every expert was once a beginner. Keep going.",a:"Helen Hayes"},
+  {t:"Your future patients are counting on your effort today.",a:"Medical Wisdom"},
+  {t:"Study not to know more, but to know better.",a:"Seneca"},
+  {t:"It always seems impossible until it's done.",a:"Nelson Mandela"},
+  {t:"Success is the sum of small efforts, repeated day in and day out.",a:"Robert Collier"},
+  {t:"You didn't come this far to only come this far.",a:"Unknown"},
+  {t:"A doctor touches lives. Your studies are your preparation for that privilege.",a:"Medical Wisdom"},
+  {t:"Don't watch the clock. Do what it does. Keep going.",a:"Sam Levenson"},
+  {t:"The beautiful thing about learning is no one can take it away from you.",a:"B.B. King"},
+  {t:"Knowledge is the only thing that multiplies when you share it.",a:"Unknown"},
+];
+const MOTS=[
+  {icon:'🧬',q:'Every cell you study is a life you will one day save.',a:'Medical Wisdom',c:'m1'},
+  {icon:'⏰',q:'The pain of discipline is far less than the pain of regret.',a:'Unknown',c:'m2'},
+  {icon:'🌍',q:'The Gambia needs great doctors. Be one of them.',a:'Your Purpose',c:'m3'},
+  {icon:'📚',q:'Knowledge is the only thing that multiplies when you share it.',a:'Unknown',c:'m4'},
+  {icon:'🔬',q:'Science is not a body of knowledge. It is a way of thinking.',a:'Carl Sagan',c:'m5'},
+  {icon:'🏆',q:'Champions train when no one is watching. Study when no one is making you.',a:'Athletic Wisdom',c:'m6'},
+];
+const QB={
+  'Biochemistry':[
+    {q:'A 45-year-old man presents with fatigue, pallor, and a smooth tongue. Labs show macrocytic anaemia. Which enzyme requires the deficient vitamin as a cofactor?',opts:['Pyruvate kinase','Thymidylate synthase','Hexokinase','Lactate dehydrogenase'],ans:1,exp:'Vitamin B12 deficiency causes macrocytic anaemia. Thymidylate synthase requires methyltetrahydrofolate (dependent on B12 regeneration) to synthesise thymidylate for DNA synthesis. Deficiency impairs rapidly dividing RBCs, causing megaloblastic anaemia with hypersegmented neutrophils.'},
+    {q:'A patient with type 1 diabetes is found unresponsive. Glucose 42 mmol/L, ketones elevated. Which metabolic pathway is primarily upregulated?',opts:['Glycolysis','Fatty acid synthesis','Beta-oxidation','Glycogenesis'],ans:2,exp:'In DKA, insulin deficiency activates hormone-sensitive lipase releasing fatty acids from adipose tissue. Beta-oxidation of these fatty acids produces excess acetyl-CoA in the liver, which is converted to ketone bodies (acetoacetate, beta-hydroxybutyrate), causing ketoacidosis.'},
+    {q:'An infant vomits after milk feeds and develops jaundice. Galactose-1-phosphate accumulates in tissues. Which enzyme is deficient?',opts:['Galactokinase','Galactose-1-phosphate uridylyltransferase','UDP-galactose epimerase','Lactase'],ans:1,exp:'Classic galactosaemia results from deficiency of GALT. Galactose-1-phosphate accumulates causing hepatotoxicity, cataracts, and intellectual disability. Treatment is lifelong dietary galactose restriction. Galactokinase deficiency causes only cataracts without systemic toxicity.'},
+  ],
+  'Physiology':[
+    {q:'A marathon runner collapses after a race. BP 90/60, HR 130. Which mechanism has primarily failed to maintain perfusion?',opts:['Increased stroke volume','Increased peripheral resistance','Decreased preload','Baroreceptor reflex'],ans:2,exp:'Prolonged exercise with dehydration reduces venous return (preload). The Frank-Starling mechanism requires adequate preload; when it falls, stroke volume drops despite compensatory tachycardia, resulting in hypotension. This is hypovolaemic shock from dehydration and exercise-induced venous pooling.'},
+    {q:'PaO2 60 mmHg, PaCO2 52 mmHg, pH 7.30. What is the primary disorder?',opts:['Metabolic acidosis','Respiratory alkalosis','Respiratory acidosis','Metabolic alkalosis'],ans:2,exp:'Elevated PaCO2 with low pH = respiratory acidosis from hypoventilation (CO2 retention). Low PaO2 confirms hypoxaemia. This is type 2 respiratory failure. The primary defect is impaired CO2 elimination by the lungs, not a metabolic process.'},
+    {q:'A hypertensive patient develops ankle oedema and has elevated aldosterone. Where does aldosterone primarily act in the nephron?',opts:['Proximal tubule','Loop of Henle','Distal convoluted tubule and collecting duct','Bowman capsule'],ans:2,exp:'Aldosterone acts on principal cells of the distal convoluted tubule and collecting duct, upregulating ENaC and Na+/K+-ATPase. This promotes Na+ and water retention (increasing BP) and K+ excretion, potentially causing hypokalaemia. This is the mechanism of Conn syndrome.'},
+  ],
+  'Embryology':[
+    {q:'A newborn has exposed bowel outside the abdominal wall. The gut failed to return. When should physiological gut herniation normally return to the abdomen?',opts:['Week 6','Week 10','Week 14','Week 18'],ans:1,exp:'Physiological umbilical herniation occurs at week 6 as the rapidly growing midgut herniates into the umbilical cord. It returns by week 10 as the abdominal cavity enlarges. Failure to return causes omphalocele (covered by peritoneum). Gastroschisis involves evisceration through the abdominal wall without peritoneal covering.'},
+    {q:'A child has a persistent opening between the right and left atria. Which embryological structure failed to close?',opts:['Foramen ovale','Ductus arteriosus','Ductus venosus','Truncus arteriosus'],ans:0,exp:'The foramen ovale allows oxygenated umbilical blood to bypass fetal lungs by passing from right to left atrium. It normally closes after birth as left atrial pressure exceeds right, pressing septum primum against septum secundum. Failure causes PFO or ASD, often producing an ejection murmur.'},
+    {q:'A baby is born with bilateral renal agenesis and Potter sequence. Which embryological structure failed to develop?',opts:['Pronephros','Metanephros','Mesonephros','Paramesonephric duct'],ans:1,exp:'The permanent kidney (metanephros) develops from the ureteric bud (forms collecting system) and metanephric mesoderm (forms nephrons). Failure of the ureteric bud to induce metanephric mesoderm causes renal agenesis. Absent fetal urine production leads to oligohydramnios causing Potter sequence: pulmonary hypoplasia, limb deformities, characteristic facies.'},
+  ],
+  'Histology':[
+    {q:'A small intestine biopsy shows epithelial cells with a striated border. What junction type at the apical-lateral surface prevents paracellular leakage?',opts:['Gap junctions','Desmosomes','Tight junctions (zonula occludens)','Adherens junctions (zonula adherens)'],ans:2,exp:'Tight junctions (zonula occludens) are located at the apical region of adjacent epithelial cells, forming a continuous belt that seals the paracellular space. In the intestine, they ensure that absorbed nutrients pass through enterocytes rather than between them, maintaining selective absorption and epithelial barrier function.'},
+    {q:'A biopsy shows phagocytic cells lining the hepatic sinusoids that are derived from monocytes. What is their specific name?',opts:['Microglia','Kupffer cells','Osteoclasts','Langerhans cells'],ans:1,exp:'Kupffer cells are liver-resident macrophages located in the sinusoids. They phagocytose pathogens, old erythrocytes, and cellular debris arriving via portal blood. They are the largest tissue macrophage population in the body and play a key role in innate immunity, releasing cytokines including TNF-alpha and IL-6.'},
+    {q:'A connective tissue cell with abundant rough ER and a prominent Golgi secretes type I collagen. What cell is this?',opts:['Mast cell','Macrophage','Fibroblast','Plasma cell'],ans:2,exp:'Fibroblasts are the principal cells of connective tissue, synthesising ECM components including type I collagen, fibronectin, and proteoglycans. Abundant rough ER reflects high protein synthesis. The Golgi handles hydroxylation, glycosylation, and packaging for secretion. In wound healing, fibroblasts become myofibroblasts and drive tissue contraction.'},
+  ],
+  'Anatomy':[
+    {q:'After a shoulder injury, a patient cannot abduct the arm beyond 15 degrees. Which muscle is most likely damaged?',opts:['Deltoid','Supraspinatus','Infraspinatus','Teres minor'],ans:1,exp:'Supraspinatus initiates abduction for the first 15 degrees. Part of the rotator cuff (SITS), it passes under the acromion and is the most commonly injured rotator cuff muscle due to impingement syndrome or degeneration. The deltoid then continues abduction from 15–90 degrees. Abduction above 90 degrees requires scapular rotation.'},
+    {q:'After a midshaft humeral fracture, a patient has wrist drop and cannot extend the fingers. Which nerve is most likely injured?',opts:['Median nerve','Ulnar nerve','Radial nerve','Musculocutaneous nerve'],ans:2,exp:'The radial nerve runs in the radial groove (spiral groove) of the humerus, making it vulnerable at midshaft fractures. It innervates all wrist and finger extensors. Damage causes wrist drop, inability to extend fingers, and sensory loss over the dorsal hand and anatomical snuffbox. The posterior interosseous nerve is its deep branch.'},
+    {q:'A patient has wasting of the thenar eminence and cannot oppose the thumb. Which nerve is compressed?',opts:['Ulnar nerve at elbow','Median nerve at wrist','Radial nerve at wrist','Axillary nerve'],ans:1,exp:'Carpal tunnel syndrome compresses the median nerve beneath the flexor retinaculum at the wrist. The median nerve innervates the thenar muscles (LOAF: Lateral two lumbricals, Opponens pollicis, Abductor pollicis brevis, Flexor pollicis brevis). Thenar wasting and loss of thumb opposition with preserved adductor pollicis (ulnar) distinguishes this from ulnar palsy.'},
+  ],
+  'French':[
+    {q:'Which is the correct way to say "I have a headache" in French?',opts:["J'ai mal à la tête","Je suis mal à la tête","J'ai une tête malade","Mon tête fait mal"],ans:0,exp:'"J\'ai mal à la tête" is correct. In French, pain is expressed using "avoir mal à" (to have pain in/at). "J\'ai" = I have, "mal" = ache/pain, "à la tête" = in the head. This pattern applies to all body parts: mal au ventre (stomach ache), mal aux dents (toothache), mal à la gorge (sore throat). Essential for clinical consultations.'},
+    {q:'A doctor asks "Depuis combien de temps avez-vous ces symptômes?" What is being asked?',opts:['What are your symptoms?','How long have you had these symptoms?','Do you have any allergies?','Where does it hurt?'],ans:1,exp:'"Depuis combien de temps" = for how long/since when. "Avez-vous" = do you have. "Ces symptômes" = these symptoms. This essential clinical French phrase establishes symptom duration. "Depuis" asks about a duration from a past moment to now — e.g., "depuis deux semaines" (for two weeks). Critical for taking patient history.'},
+    {q:'Choose the correct conjugation: "Le médecin ___ le patient attentivement." (examiner, present tense)',opts:['examinent','examine','examines','examinons'],ans:1,exp:'"Examiner" is a regular -er verb. For il/elle/on (third person singular), the present tense ending is "-e". Conjugation: j\'examine, tu examines, il/elle/on examine, nous examinons, vous examinez, ils/elles examinent. "Le médecin" = third person singular → "examine". Regular -er verbs follow this pattern consistently.'},
+  ],
+  'Community Medicine':[
+    {q:'In a study, 1000 people are followed for 5 years. 50 develop disease X. What is the incidence rate?',opts:['5 per 100 per year','1 per 100 per year','50 per 1000 total','10 per 1000 per year'],ans:3,exp:'Incidence rate = New cases / Population at risk / Time period = 50/1000/5 = 10 per 1000 person-years. Incidence measures NEW cases arising during a defined period in a population at risk, unlike prevalence which measures all existing cases at a single time point. Always specify the time period when reporting incidence rates.'},
+    {q:'A vaccine prevents disease in 80% of vaccinated people compared to unvaccinated controls. What is the vaccine efficacy?',opts:['20%','80%','60%','40%'],ans:1,exp:'Vaccine Efficacy (VE) = (Risk in unvaccinated − Risk in vaccinated) / Risk in unvaccinated × 100% = 80%. Alternatively, VE = (1 − Relative Risk) × 100%. An 80% VE means vaccinated individuals have 80% lower risk than unvaccinated individuals. This does not mean 80% of vaccinated people are protected — it is a relative measure.'},
+    {q:'Which level of prevention involves screening asymptomatic individuals for early disease?',opts:['Primordial prevention','Primary prevention','Secondary prevention','Tertiary prevention'],ans:2,exp:'Secondary prevention targets early, pre-symptomatic disease through screening, aiming to detect and treat before complications develop. Examples: cervical smear, mammography, blood pressure screening, HIV testing. Primary prevention prevents disease occurrence (e.g., vaccination). Tertiary prevention limits disability from established disease. Primordial prevention addresses upstream social determinants.'},
+  ],
+  'Histopathology':[
+    {q:'A 55-year-old smoker has a lung biopsy showing squamous metaplasia of the bronchial epithelium. What does this finding represent?',opts:['Irreversible carcinomatous change','A reversible adaptive response to chronic irritation','Acute inflammation','Coagulative necrosis'],ans:1,exp:'Squamous metaplasia is a reversible adaptive change where one differentiated cell type replaces another — in this case, columnar respiratory epithelium is replaced by squamous epithelium in response to chronic irritation from smoking. While reversible if the stimulus is removed, persistent metaplasia increases cancer risk (squamous cell carcinoma).'},
+    {q:'A biopsy shows cells with increased nuclear-to-cytoplasmic ratio, prominent nucleoli, and loss of normal tissue architecture. What is the correct histopathological term?',opts:['Hyperplasia','Dysplasia','Metaplasia','Atrophy'],ans:1,exp:'Dysplasia refers to disordered cell growth with abnormal maturation. Key features include: increased N:C ratio, nuclear pleomorphism, prominent nucleoli, abnormal mitoses, and loss of normal architecture. Unlike metaplasia, dysplasia is considered pre-neoplastic. Severe dysplasia (carcinoma in situ) may progress to invasive carcinoma.'},
+    {q:'A post-MI biopsy at 24 hours shows coagulative necrosis. Which finding is most characteristic?',opts:['Cell ghost outlines preserved with nuclear loss','Complete cell dissolution','Inflammatory cell infiltration only','Calcification'],ans:0,exp:'Coagulative necrosis (typical of ischaemic infarction in solid organs) preserves the "ghost" outlines of cells — the basic tissue architecture is maintained but nuclei are lost (karyolysis, pyknosis, karyorrhexis). This is because ischaemia denatures both structural proteins and lysosomal enzymes, preventing autolysis. Liquefactive necrosis occurs in the brain.'},
+  ],
+  'Bio-Analytical Methods':[
+    {q:'A sample is analysed by HPLC. The stationary phase is non-polar and the mobile phase is polar. What type of HPLC is this?',opts:['Normal phase HPLC','Reverse phase HPLC','Ion exchange HPLC','Size exclusion HPLC'],ans:1,exp:'Reverse phase HPLC uses a non-polar (hydrophobic) stationary phase (e.g., C18 silica) and a polar mobile phase (e.g., water/acetonitrile mixture). It is the most commonly used HPLC mode in pharmaceutical and biomedical analysis. Compounds are separated by their hydrophobicity — more polar compounds elute first, more non-polar compounds elute later.'},
+    {q:'A spectrophotometer reads absorbance of a solution at 540 nm. According to Beer-Lambert law, absorbance is directly proportional to which variable?',opts:['Temperature of solution','Concentration of absorbing species','Wavelength of light','Refractive index'],ans:1,exp:'Beer-Lambert Law: A = εcl, where A = absorbance, ε = molar absorptivity (constant), c = concentration, l = path length. Absorbance is directly proportional to concentration. This relationship is used in clinical biochemistry to quantify substances like glucose, bilirubin, and haemoglobin by measuring how much light is absorbed at a specific wavelength.'},
+    {q:'In gel electrophoresis of proteins, SDS-PAGE separates proteins primarily by which property?',opts:['Charge','Molecular weight','Shape','Isoelectric point'],ans:1,exp:'SDS (sodium dodecyl sulphate) denatures proteins and coats them uniformly with negative charge, making charge-to-mass ratio constant for all proteins. Separation in SDS-PAGE is therefore based on molecular weight (size) alone — smaller proteins migrate faster through the polyacrylamide gel. Without SDS (native PAGE), proteins separate by both charge and size.'},
+  ],
+  'Introduction to MLS':[
+    {q:'A medical laboratory scientist receives a haemolysed blood sample for potassium measurement. What is the most appropriate action?',opts:['Process the sample immediately','Report the result with a note','Reject the sample and request a new one','Dilute the sample and retest'],ans:2,exp:'Haemolysed samples are unacceptable for potassium measurement because red blood cells contain approximately 25 times more potassium than plasma. Haemolysis releases intracellular potassium, causing falsely elevated results (pseudohyperkalaemia). The correct action is to reject the sample, document the reason, and request a fresh sample. Patient safety depends on accurate pre-analytical quality.'},
+    {q:'In laboratory quality control, what does a Levey-Jennings chart monitor?',opts:['Patient demographics','Analytical precision and accuracy over time','Reagent expiry dates','Laboratory staff performance'],ans:1,exp:'A Levey-Jennings chart plots daily QC results against time, with control limits set at ±1SD, ±2SD, and ±3SD from the mean. It monitors analytical precision (reproducibility) and accuracy (trueness) over time, allowing detection of systematic errors (bias) and random errors (imprecision). Westgard rules define when QC failures warrant investigation before reporting patient results.'},
+    {q:'Which tube colour is used for serum collection in venepuncture?',opts:['Purple/EDTA tube','Green/heparin tube','Red or gold serum separator tube','Blue/citrate tube'],ans:2,exp:'Red or gold serum separator tubes (SST) contain no anticoagulant (red) or a clot activator with gel separator (gold/SST). Blood is allowed to clot, then centrifuged to obtain serum. EDTA (purple) is used for haematology (FBC). Citrate (blue) is used for coagulation studies (PT, APTT). Heparin (green) is used for plasma chemistry. Correct tube selection is fundamental to MLS practice.'},
+  ],
+  'Introduction to Pharmacy':[
+    {q:'A prescription reads "Amoxicillin 500mg TDS for 7 days." How many capsules should be dispensed?',opts:['14','21','42','7'],ans:1,exp:'TDS = ter die sumendus = three times daily. 3 doses/day × 7 days = 21 doses. Since each dose is one 500mg capsule, 21 capsules should be dispensed. Understanding Latin prescription abbreviations is fundamental to pharmacy practice: OD = once daily, BD = twice daily, TDS = three times daily, QDS = four times daily.'},
+    {q:'Which route of drug administration achieves the fastest onset of action?',opts:['Oral','Subcutaneous','Intravenous','Intramuscular'],ans:2,exp:'Intravenous (IV) administration delivers drug directly into systemic circulation, bypassing absorption entirely. Onset is immediate (seconds to minutes). Oral drugs must be absorbed through the GI tract, metabolised by first-pass hepatic metabolism, and then distributed — taking 30 minutes to 2 hours. IV is used in emergencies (anaphylaxis, cardiac arrest) for this reason.'},
+    {q:'What is the first-pass effect in pharmacokinetics?',opts:['Drug inactivation by stomach acid','Drug metabolism in the liver before reaching systemic circulation','Drug binding to plasma proteins','Drug excretion by the kidney'],ans:1,exp:'First-pass (presystemic) metabolism occurs when orally administered drugs are absorbed from the GI tract into the portal circulation and pass through the liver before reaching systemic circulation. Hepatic enzymes (primarily CYP450) extensively metabolise some drugs, significantly reducing bioavailability. Examples: morphine, propranolol, lignocaine. This is why some drugs must be given parenterally or sublingually to bypass first-pass metabolism.'},
+  ],
+  'Pharmacognosy':[
+    {q:'Which part of the Cinchona plant is the primary source of quinine, used to treat malaria?',opts:['Leaves','Bark','Root','Seeds'],ans:1,exp:'Quinine is an alkaloid extracted from the bark of Cinchona trees (family Rubiaceae), native to South America. The bark (cortex) contains the highest concentration of alkaloids including quinine, quinidine, cinchonine, and cinchonidine. Quinine was the first effective antimalarial drug and remains important for severe falciparum malaria. It inspired the development of synthetic antimalarials like chloroquine.'},
+    {q:'What is the classification of morphine as an active constituent of Papaver somniferum?',opts:['Glycoside','Alkaloid','Terpene','Flavonoid'],ans:1,exp:'Morphine is an isoquinoline alkaloid derived from the latex of Papaver somniferum (opium poppy). Alkaloids are nitrogen-containing basic compounds derived from amino acids, typically with significant pharmacological activity. Other important alkaloids include caffeine (methylxanthine), atropine (tropane), quinine (quinoline), and vincristine (indole). Morphine acts on opioid receptors to produce analgesia.'},
+    {q:'Which extraction method is most suitable for thermolabile plant constituents?',opts:['Decoction','Maceration/Cold percolation','Steam distillation','Soxhlet extraction'],ans:1,exp:'Thermolabile (heat-sensitive) compounds like enzymes, vitamins, and some glycosides are destroyed by heat. Maceration (soaking plant material in solvent at room temperature) and cold percolation preserve these compounds. Decoction and Soxhlet extraction use heat. Steam distillation is used for volatile oils but can damage thermolabile constituents. Always match extraction method to the stability of the target compound.'},
+  ],
+  'Pharmaceutical Chemistry':[
+    {q:'Aspirin (acetylsalicylic acid) irreversibly inhibits COX enzymes by which mechanism?',opts:['Competitive inhibition','Allosteric inhibition','Acetylation of a serine residue','Chelation of a metal cofactor'],ans:2,exp:'Aspirin irreversibly inhibits both COX-1 and COX-2 by acetylating a specific serine residue (Ser530 on COX-1, Ser516 on COX-2) at the active site. This prevents arachidonic acid from accessing the active site, blocking prostaglandin and thromboxane synthesis. Because platelets lack nuclei and cannot synthesise new COX, aspirin\'s antiplatelet effect lasts the platelet\'s lifespan (~10 days).'},
+    {q:'Which functional group is responsible for the acidic properties of carboxylic acids in pharmaceutical compounds?',opts:['Hydroxyl group (-OH)','Carboxyl group (-COOH)','Amino group (-NH2)','Ester group (-COO-)'],ans:1,exp:'The carboxyl group (-COOH) is responsible for acidic properties in pharmaceutical compounds. The O-H bond in carboxylic acids is significantly more polar and acidic than in alcohols due to resonance stabilisation of the carboxylate anion (COO-). This ionisation at physiological pH affects drug solubility, absorption, and distribution. Examples: aspirin, ibuprofen, penicillin, and most NSAIDs contain carboxyl groups.'},
+    {q:'What is the significance of pKa in pharmaceutical chemistry?',opts:['It measures drug potency','It indicates the pH at which 50% of the drug is ionised','It measures drug solubility only','It predicts drug colour'],ans:1,exp:'pKa is the pH at which 50% of the drug exists in ionised form and 50% in unionised form (Henderson-Hasselbalch equation). This is critical because ionised drugs are water-soluble but poorly membrane-permeable, while unionised drugs are lipid-soluble and better absorbed. Knowing pKa predicts drug absorption at different GI pH values, distribution across membranes, and renal tubular reabsorption or excretion.'},
+  ],
+    {q:'Two groups are compared for blood pressure. The p-value is 0.03. What does this correctly mean?',opts:['There is a 3% chance the null hypothesis is true','There is a 97% probability the treatment works','If the null hypothesis were true, there is a 3% chance of observing this result or more extreme','The result is clinically significant'],ans:2,exp:'A p-value of 0.03 means: assuming the null hypothesis (no difference) is true, the probability of observing data this extreme or more extreme by chance is 3%. It does NOT mean the null hypothesis has a 3% chance of being true. P < 0.05 is conventionally considered statistically significant, but statistical significance does not equal clinical significance.'},
+    {q:'Which measure of central tendency is most affected by extreme outliers?',opts:['Mode','Median','Mean','Interquartile range'],ans:2,exp:'The mean is calculated as the sum of all values divided by n, making it heavily influenced by outliers. The median (middle value) and mode (most frequent value) are resistant to outliers. For skewed distributions (e.g., income, hospital length of stay), the median better represents the typical value. Use mean only for symmetrical, normally distributed data.'},
+    {q:'A diagnostic test has sensitivity of 90%. This means:',opts:['90% of people without disease test negative','90% of people with disease test positive','The test is correct in 90% of all cases','90% of positive tests are truly positive'],ans:1,exp:'Sensitivity = TP/(TP+FN) = the ability to correctly identify those WITH disease. 90% sensitivity means the test correctly identifies 90% of true cases (10% are missed = false negatives). High sensitivity tests are ideal for screening — you want to miss as few cases as possible. Specificity measures identification of those WITHOUT disease. Remember: SnNout (sensitive test, negative result rules out disease).'},
+  ],
+};
+
+// ===== AUTH =====
+let robChk=false;
+const gU=()=>JSON.parse(localStorage.getItem('bms_u')||'{}');
+const sU=u=>localStorage.setItem('bms_u',JSON.stringify(u));
+const gCU=()=>JSON.parse(localStorage.getItem('bms_cu')||'null');
+const sCU=u=>localStorage.setItem('bms_cu',JSON.stringify(u));
+
+function swAuth(t,btn){
+  document.querySelectorAll('.ltab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  document.getElementById('ain').style.display=t==='in'?'block':'none';
+  document.getElementById('aup').style.display=t==='up'?'block':'none';
+}
+function togRob(){
+  robChk=!robChk;
+  document.getElementById('rboxel').classList.toggle('on',robChk);
+  document.getElementById('rboxel').textContent=robChk?'✓':'';
+  document.getElementById('rckw').classList.toggle('on',robChk);
+}
+function doRegister(){
+  const nm=document.getElementById('runm').value.trim();
+  const em=document.getElementById('ruem').value.trim().toLowerCase();
+  const yr=document.getElementById('ruyr').value;
+  const pw=document.getElementById('rupw').value;
+  const pw2=document.getElementById('rupw2').value;
+  const er=document.getElementById('ruerr');const ok=document.getElementById('ruok');
+  er.style.display='none';ok.style.display='none';
+  if(!nm||!em||!pw){er.textContent='❌ Please fill all fields.';er.style.display='block';return;}
+  if(!em.includes('@')){er.textContent='❌ Enter a valid email address.';er.style.display='block';return;}
+  if(pw.length<4){er.textContent='❌ Password must be at least 4 characters.';er.style.display='block';return;}
+  if(pw!==pw2){er.textContent='❌ Passwords do not match.';er.style.display='block';return;}
+  if(!robChk){er.textContent='❌ Please confirm you are not a robot.';er.style.display='block';return;}
+  const us=gU();
+  if(us[em]){er.textContent='❌ An account with this email already exists.';er.style.display='block';return;}
+  us[em]={name:nm,email:em,year:yr,pw,grades:[],timetable:[],joined:new Date().toISOString().split('T')[0]};
+  sU(us);ok.style.display='block';
+  robChk=false;document.getElementById('rboxel').classList.remove('on');document.getElementById('rboxel').textContent='';document.getElementById('rckw').classList.remove('on');
+  setTimeout(()=>swAuth('in',document.querySelectorAll('.ltab')[0]),1600);
+}
+function doLogin(){
+  const em=document.getElementById('liem').value.trim().toLowerCase();
+  const pw=document.getElementById('lipw').value;
+  const er=document.getElementById('lierr');er.style.display='none';
+  const us=gU();
+  if(!us[em]||us[em].pw!==pw){er.style.display='block';return;}
+  sCU(us[em]);enterPortal(us[em]);
+}
+function doLogout(){
+  sCU(null);document.getElementById('pp').style.display='none';document.getElementById('lp').style.display='flex';
+  document.getElementById('liem').value='';document.getElementById('lipw').value='';
+}
+function enterPortal(u){
+  document.getElementById('lp').style.display='none';document.getElementById('pp').style.display='block';
+  const ini=u.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('hav').textContent=ini;
+  document.getElementById('hnm').textContent=u.name.split(' ')[0];
+  document.getElementById('hyr').textContent=u.year;
+  gs=u.grades||[];tt=u.timetable||[];initApp();
+}
+function saveData(){
+  const cu=gCU();if(!cu)return;
+  const us=gU();if(us[cu.email]){us[cu.email].grades=gs;us[cu.email].timetable=tt;sU(us);}
+}
+
+// ===== ADMIN =====
+let admTyped='';
+document.addEventListener('keydown',e=>{
+  admTyped+=e.key;
+  if(admTyped.includes('adminpanel')){document.getElementById('admmod').style.display='flex';admTyped='';}
+  if(admTyped.length>20)admTyped='';
+});
+function admLogin(){
+  const e=document.getElementById('adme').value.trim().toLowerCase();
+  const p=document.getElementById('admp').value;
+  if(e===ADME&&p===ADMP){
+    document.getElementById('admlw').style.display='none';
+    document.getElementById('admcw').style.display='block';
+    loadAdminData();
+  }else document.getElementById('admerr').style.display='block';
+}
+function loadAdminData(){
+  const us=gU();const all=Object.values(us);const tg=all.reduce((s,u)=>s+(u.grades||[]).length,0);
+  document.getElementById('admst').innerHTML=`<div class="admstat"><div class="admsn" style="color:#58a6ff">${all.length}</div><div class="admsl">Total Users</div></div><div class="admstat"><div class="admsn" style="color:#3fb950">${tg}</div><div class="admsl">Grades Logged</div></div><div class="admstat"><div class="admsn" style="color:#bc8cff">${all.filter(u=>u.grades&&u.grades.length>0).length}</div><div class="admsl">Active Users</div></div>`;
+  document.getElementById('admusr').innerHTML=all.length?all.map(u=>`<tr><td><strong>${u.name}</strong></td><td style="color:#7d8590;font-size:11px">${u.email}</td><td><span class="bdg bb">${u.year}</span></td><td style="color:#58a6ff">${(u.grades||[]).length} entries</td><td style="color:#7d8590;font-size:11px">${u.joined||'—'}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--mu);padding:14px">No users registered yet.</td></tr>';
+}
+
+// ===== DATA =====
+let gs=[],tt=[],cqSc={correct:0,total:0},activeCQCourse='Biochemistry';
+
+function initApp(){
+  document.getElementById('fdt').value=new Date().toISOString().split('T')[0];
+  const today=new Date().toDateString();const last=localStorage.getItem('bms_last');
+  let stk=parseInt(localStorage.getItem('bms_stk')||'1');
+  if(last!==today){const y=new Date();y.setDate(y.getDate()-1);stk=last===y.toDateString()?stk+1:1;localStorage.setItem('bms_stk',stk);localStorage.setItem('bms_last',today);}
+  document.getElementById('strkn').textContent=stk;
+  cqSc=JSON.parse(localStorage.getItem('bms_cqs')||'{"correct":0,"total":0}');
+  renderOv();renderCo();renderTT();renderMot();
+}
+
+// ===== NAV =====
+function goPage(id,btn){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p'+id).classList.add('on');
+  if(btn)btn.classList.add('on');
+  if(id==='ov')renderOv();if(id==='co')renderCo();if(id==='cq')loadCQ();
+  if(id==='ai')runAI();if(id==='tt')renderTT();if(id==='pl')genPlan();if(id==='mo')renderMot();
+}
+
+function onCCh(){
+  const c=document.getElementById('fco').value;const t=document.getElementById('fty').value;
+  const n=document.getElementById('shnotice');const l=document.getElementById('shtype');
+  if(SHD.includes(c)&&(t==='midterm'||t==='exam')){l.textContent=t==='midterm'?'midterm test score':'exam score';n.style.display='block';}
+  else n.style.display='none';
+}
+
+function addGrade(){
+  const co=document.getElementById('fco').value;const ty=document.getElementById('fty').value;
+  const sc=parseFloat(document.getElementById('fsc').value);const tp=document.getElementById('ftp').value||ty;
+  const dt=document.getElementById('fdt').value||new Date().toISOString().split('T')[0];
+  if(!co){alert('Please select a course');return;}
+  if(isNaN(sc)||sc<0||sc>100){alert('Enter a score between 0 and 100');return;}
+  if(SHD.includes(co)&&(ty==='midterm'||ty==='exam')){
+    SHD.forEach(c=>{gs.push({id:Date.now()+Math.random(),course:c,type:ty,score:sc,topic:tp,date:dt,shared:true});});
+    showMsg('✅ Saved for Anatomy, Histology & Embryology');
+  }else{gs.push({id:Date.now(),course:co,type:ty,score:sc,topic:tp,date:dt});showMsg('✅ Grade saved!');}
+  saveData();document.getElementById('fsc').value='';document.getElementById('ftp').value='';document.getElementById('shnotice').style.display='none';
+  renderCo();renderOv();
+}
+function delGrade(id){
+  const g=gs.find(x=>x.id===id);
+  if(g&&g.shared&&SHD.includes(g.course)){gs=gs.filter(x=>!(x.shared&&SHD.includes(x.course)&&x.type===g.type&&x.date===g.date&&x.score===g.score&&x.topic===g.topic));}
+  else gs=gs.filter(x=>x.id!==id);
+  saveData();renderCo();renderOv();
+}
+function showMsg(m){
+  const el=document.createElement('div');el.textContent=m;
+  el.style.cssText='position:fixed;bottom:18px;right:18px;background:var(--gr);color:#fff;padding:9px 14px;border-radius:9px;font-size:12px;font-weight:700;z-index:9999;animation:fi .2s ease;box-shadow:0 4px 16px rgba(63,185,80,.3)';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),2400);
+}
+
+// ===== COMPUTE =====
+function getCourseData(c){
+  const g=gs.filter(x=>x.course===c);
+  const s=g.filter(x=>x.type==='seminar');const m=g.filter(x=>x.type==='midterm');const e=g.filter(x=>x.type==='exam');
+  const av=a=>a.length?a.reduce((s,x)=>s+x.score,0)/a.length:null;
+  const sA=av(s),mA=av(m),eA=av(e);let w=0,wt=0;
+  if(sA!==null){w+=sA*.25;wt+=.25;}if(mA!==null){w+=mA*.25;wt+=.25;}if(eA!==null){w+=eA*.5;wt+=.5;}
+  const pj=wt>0?w/wt:null;
+  return{s,m,e,sA,mA,eA,pj,all:g,sc:pj!==null?pj*.10:null};
+}
+const LG=p=>{if(p===null)return'—';if(p>=80)return'A';if(p>=75)return'A−';if(p>=70)return'B+';if(p>=65)return'B';if(p>=60)return'C+';if(p>=55)return'C';if(p>=50)return'D';return'F';};
+const GC=p=>{if(p===null)return'var(--mu)';if(p>=75)return'var(--gr)';if(p>=60)return'var(--ye)';return'var(--re)';};
+const GB=p=>{if(p===null)return'bb';if(p>=75)return'bg';if(p>=60)return'by';return'bre';};
+
+// ===== OVERVIEW =====
+function renderOv(){
+  const sc=gs.filter(g=>g.type==='seminar').length;const mc=gs.filter(g=>g.type==='midterm').length;
+  const cc=[...new Set(gs.map(g=>g.course))].length;
+  let tP=0,tC=0;CRS.forEach(c=>{const d=getCourseData(c);if(d.pj!==null){tP+=d.pj;tC++;}});
+  const oa=tC>0?tP/tC:null;
+  document.getElementById('ovavg').textContent=oa!==null?oa.toFixed(1)+'%':'—';document.getElementById('ovavg').style.color=oa!==null?GC(oa):'var(--ac)';
+  document.getElementById('ovsem').textContent=sc;document.getElementById('ovmid').textContent=mc;document.getElementById('ovco').textContent=cc;
+  const s1=document.getElementById('s1sc');if(oa!==null){s1.textContent=oa.toFixed(1)+'%';s1.style.color=GC(oa);}
+  const rc=document.getElementById('ringsct');const active=CRS.filter(c=>getCourseData(c).all.length>0);
+  if(!active.length){rc.innerHTML='<div style="text-align:center;color:var(--mu);font-size:12px;grid-column:1/-1;padding:12px 0">No grades yet — go to <strong style="color:var(--ac)">Courses</strong> to log your first grade.</div>';}
+  else{
+    rc.style.gridTemplateColumns=`repeat(${Math.min(active.length,4)},1fr)`;
+    rc.innerHTML=active.map(c=>{const d=getCourseData(c);const p=d.pj||0;const off=151-(151*(p/100));const cl=GC(d.pj);
+      return `<div style="text-align:center;padding:4px"><div style="position:relative;width:50px;height:50px;margin:0 auto 6px"><svg viewBox="0 0 56 56" width="50" height="50" style="transform:rotate(-90deg)"><circle cx="28" cy="28" r="24" fill="none" stroke="#1c2330" stroke-width="5"/><circle cx="28" cy="28" r="24" fill="none" stroke="${cl}" stroke-width="5" stroke-linecap="round" stroke-dasharray="151" stroke-dashoffset="${off}"/></svg><div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:800;font-family:'JetBrains Mono',monospace;color:${cl}">${d.pj!==null?Math.round(d.pj):'?'}</div></div><div style="font-size:11px;font-weight:700">${IC[c]} ${c.split(' ')[0]}</div><div style="font-size:10px;color:#7d8590;margin-top:1px">${LG(d.pj)}</div></div>`;
+    }).join('');
+  }
+  const wk=CRS.filter(c=>{const d=getCourseData(c);return d.pj!==null&&d.pj<65;});
+  document.getElementById('weakal').style.display=wk.length?'block':'none';
+  if(wk.length)document.getElementById('weakct').innerHTML=wk.map(c=>{const d=getCourseData(c);return `<div class="sg ur"><strong>🚨 ${c} — ${d.pj.toFixed(1)}% (${LG(d.pj)})</strong>At risk. Every upcoming seminar feeds into your averaged 25% — prioritise this course now.</div>`;}).join('');
+  const rec=[...gs].sort((a,b)=>b.id-a.id).slice(0,5);
+  const rEl=document.getElementById('reclist');
+  if(!rec.length){rEl.innerHTML='<div style="text-align:center;color:var(--mu);font-size:12px;padding:12px 0">No grades logged yet.</div>';return;}
+  rEl.innerHTML=`<table class="dtbl"><thead><tr><th>Course</th><th>Type</th><th>Topic</th><th>Score</th><th>Date</th></tr></thead><tbody>${rec.map(g=>`<tr><td><span style="color:${CL[g.course]}">${IC[g.course]} ${g.course}</span></td><td><span class="bdg ${g.type==='seminar'?'bb':g.type==='midterm'?'by':'bp'}">${g.type}${g.shared?' 🔗':''}</span></td><td style="color:var(--mu)">${g.topic}</td><td><strong style="color:${GC(g.score)};font-family:'JetBrains Mono',monospace">${g.score}%</strong></td><td style="color:var(--mu);font-family:'JetBrains Mono',monospace;font-size:10px">${g.date}</td></tr>`).join('')}</tbody></table>`;
+  const q=QTS[new Date().getDate()%QTS.length];
+  ['dqtext','motqt'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=`"${q.t}"`;});
+  ['dqauth','motau'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=`— ${q.a}`;});
+}
+
+// ===== COURSES =====
+function renderCo(){
+  const cg=document.getElementById('cogrid');
+  cg.innerHTML=CRS.map(c=>{
+    const d=getCourseData(c);const cl=CL[c];const sh=SHD.includes(c);
+    return `<div class="cocard${sh?' shp':''}" style="--cc:${cl}">
+      <div class="cotop">
+        <div><div class="coname">${IC[c]} ${c}</div><div class="cometa">${d.s.length} sems · ${d.m.length} mids · ${d.e.length} exams</div>${sh?`<div class="stag">🔗 Shared midterm &amp; exam</div>`:''}</div>
+        <div style="text-align:right"><div class="coavg" style="color:${d.pj!==null?GC(d.pj):'#7d8590'}">${d.pj!==null?d.pj.toFixed(1)+'%':'—'}</div><span class="bdg ${GB(d.pj)}">${LG(d.pj)}</span></div>
+      </div>
+      <div class="gbars">
+        <div class="gbrw"><div class="gbrl">Seminar</div><div class="gbrt"><div class="gbrf" style="width:${d.sA||0}%;background:${cl}66"></div></div><div class="gbrv" style="color:${GC(d.sA)}">${d.sA!==null?d.sA.toFixed(0)+'%':'—'}</div></div>
+        <div class="gbrw"><div class="gbrl">Midterm</div><div class="gbrt"><div class="gbrf" style="width:${d.mA||0}%;background:${cl}99"></div></div><div class="gbrv" style="color:${GC(d.mA)}">${d.mA!==null?d.mA.toFixed(0)+'%':'—'}</div></div>
+        <div class="gbrw"><div class="gbrl">Exam</div><div class="gbrt"><div class="gbrf" style="width:${d.eA||0}%;background:${cl}"></div></div><div class="gbrv" style="color:${GC(d.eA)}">${d.eA!==null?d.eA.toFixed(0)+'%':'—'}</div></div>
+      </div>
+      <div class="cofoot"><span style="color:#7d8590">Projected semester</span><span style="font-weight:800;font-family:'JetBrains Mono',monospace;color:${GC(d.pj)}">${d.pj!==null?d.pj.toFixed(1)+'%':'Incomplete'}</span></div>
+      <div class="cofoot" style="margin-top:5px;background:rgba(88,166,255,.05)"><span style="color:#7d8590">Contribution (×10%)</span><span style="font-weight:700;font-family:'JetBrains Mono',monospace;color:#58a6ff">${d.sc!==null?d.sc.toFixed(2)+' pts':'—'}</span></div>
+    </div>`;
+  }).join('');
+  const sorted=[...gs].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const tb=document.getElementById('glog');
+  if(!sorted.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--mu);padding:18px">No grades yet. Use the form above to add your first grade.</td></tr>';return;}
+  tb.innerHTML=sorted.map(g=>`<tr><td><span style="color:${CL[g.course]}">${IC[g.course]} ${g.course}</span></td><td><span class="bdg ${g.type==='seminar'?'bb':g.type==='midterm'?'by':'bp'}">${g.type}</span></td><td style="color:#7d8590">${g.topic}</td><td><strong style="color:${GC(g.score)};font-family:'JetBrains Mono',monospace">${g.score}%</strong></td><td style="color:#7d8590;font-family:'JetBrains Mono',monospace;font-size:10px">${g.date}</td><td style="font-size:10px;color:#7d8590">${g.shared?'🔗 Shared paper':'Individual'}</td><td style="white-space:nowrap"><button class="delbtn" onclick="openEdit(${g.id})" title="Edit">✏️</button> <button class="delbtn" onclick="delGrade(${g.id})" title="Delete">🗑</button></td></tr>`).join('');
+}
+
+// ===== CLINICAL QUESTIONS =====
+function loadCQ(){
+  const tabs=document.getElementById('cqtabs');
+  tabs.innerHTML=CRS.map(c=>`<button class="cqtb${c===activeCQCourse?' on':''}" onclick="swCQCourse('${c}',this)">${IC[c]} ${c}</button>`).join('');
+  updCQScore();loadDailyAIQ();loadFixedQs();
+}
+function swCQCourse(c,btn){
+  activeCQCourse=c;document.querySelectorAll('.cqtb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  loadFixedQs();loadDailyAIQ();
+}
+function updCQScore(){
+  document.getElementById('cqsnum').textContent=cqSc.correct;
+  document.getElementById('cqtnum').textContent=cqSc.total;
+  const acc=cqSc.total>0?Math.round(cqSc.correct/cqSc.total*100):0;
+  document.getElementById('cqabar').style.width=acc+'%';
+}
+async function loadDailyAIQ(){
+  const w=document.getElementById('dailycqw');
+  w.innerHTML=`<div class="cqcard"><div style="font-size:12px;color:#7d8590;font-style:italic" class="plsng">🤖 Generating today's AI clinical question for ${activeCQCourse}...</div></div>`;
+  const prompt=`Generate one challenging clinical scenario MCQ for a Year 2 Biomedical Sciences student studying ${activeCQCourse} at University of The Gambia. Make it case-based and clinically relevant.\n\nRespond ONLY in JSON (no markdown backticks):\n{"question":"Case-based clinical scenario question","options":["Option A","Option B","Option C","Option D"],"correct_index":0,"explanation":"Detailed 3-4 sentence educational explanation covering pathophysiology and clinical relevance"}`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const parsed=JSON.parse(data.content.map(i=>i.text||'').join('').replace(/```json|```/g,'').trim());
+    w.innerHTML=buildQCard(parsed.question,parsed.options,parsed.correct_index,parsed.explanation,true,activeCQCourse);
+  }catch(e){
+    w.innerHTML=`<div class="cqcard"><div style="font-size:12px;color:#7d8590">⚠️ Could not load AI question right now. Check your connection and try refreshing.</div></div>`;
+  }
+}
+function loadFixedQs(){
+  const w=document.getElementById('fixedcqw');const qs=QB[activeCQCourse]||[];
+  w.innerHTML='<div style="font-size:11px;font-weight:700;color:#7d8590;font-family:\'JetBrains Mono\',monospace;text-transform:uppercase;letter-spacing:.08em;margin:16px 0 11px">📚 Fixed Question Bank</div>'+qs.map(q=>buildQCard(q.q,q.opts,q.ans,q.exp,false,activeCQCourse)).join('');
+}
+function buildQCard(q,opts,ans,exp,isAI,course){
+  const uid='cq'+Date.now()+Math.random().toString(36).slice(2);
+  const cl=CL[course];
+  return `<div class="cqcard" id="card_${uid}">
+    <div class="cqtag" style="background:${cl}18;border:1px solid ${cl}33;color:${cl}">${IC[course]} ${course}${isAI?`<span class="aidaily">AI Daily</span>`:''}</div>
+    <div class="cqq">${q}</div>
+    <div class="cqopts">${opts.map((o,i)=>`<button class="cqopt" onclick="ansQ(this,'card_${uid}',${i},${ans},'${uid}')">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>
+    <div class="cqexp" id="exp_${uid}">💡 <strong>Explanation:</strong> ${exp}</div>
+  </div>`;
+}
+function ansQ(btn,cardId,sel,ans,uid){
+  const card=document.getElementById(cardId);const btns=card.querySelectorAll('.cqopt');
+  btns.forEach(b=>b.disabled=true);const ok=sel===ans;
+  btn.classList.add(ok?'cor':'wrg');btns[ans].classList.add('shc');
+  document.getElementById('exp_'+uid).classList.add('vis');
+  cqSc.total++;if(ok)cqSc.correct++;
+  localStorage.setItem('bms_cqs',JSON.stringify(cqSc));updCQScore();
+}
+
+// ===== AI COACH =====
+async function runAI(){
+  const out=document.getElementById('aiout');
+  if(!gs.length){out.innerHTML='<div class="ald">Add grades first to get AI analysis.</div>';renderSemCov();return;}
+  out.innerHTML='<div class="ald plsng">🤖 Analysing your grade data...</div>';
+  const sum=CRS.map(c=>{const d=getCourseData(c);return `${c}${SHD.includes(c)?'[shared paper]':''}: sem_avg=${d.sA!==null?d.sA.toFixed(1)+'%('+d.s.length+' logged)':'none'}, mid_avg=${d.mA!==null?d.mA.toFixed(1)+'%('+d.m.length+' logged)':'none'}, exam=${d.eA!==null?d.eA.toFixed(1)+'%':'none'}, projected=${d.pj!==null?d.pj.toFixed(1)+'%':'incomplete'}`;}).join('\n');
+  const prompt=`Academic coach for Year 2 BMS student, UTG. Grade structure: seminar avg=25%, midterm avg=25%, exam=50% of semester score. Each semester=10% of total final grade. Professional Exam=70%. Anatomy/Histology/Embryology share same midterm+exam paper.\n\nGrade data:\n${sum}\n\nGive 5 specific actionable suggestions. JSON only:\n{"suggestions":[{"type":"urgent|warn|good","title":"Short title","text":"2-3 sentences"}]}`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const parsed=JSON.parse(data.content.map(i=>i.text||'').join('').replace(/```json|```/g,'').trim());
+    out.innerHTML=parsed.suggestions.map(s=>`<div class="sg ${s.type}"><strong>${s.type==='urgent'?'🚨':s.type==='warn'?'⚠️':'✅'} ${s.title}</strong>${s.text}</div>`).join('');
+  }catch(e){out.innerHTML=localAI();}
+  renderSemCov();
+}
+function localAI(){
+  const s=[];
+  CRS.forEach(c=>{const d=getCourseData(c);
+    if(d.pj!==null&&d.pj<60)s.push(`<div class="sg ur"><strong>🚨 URGENT — ${c} (${d.pj.toFixed(1)}%)</strong>At serious risk. Every seminar feeds into your averaged 25% — treat each one as critical. Seek additional help immediately.</div>`);
+    else if(d.pj!==null&&d.pj<70)s.push(`<div class="sg wn"><strong>⚠️ NEEDS WORK — ${c} (${d.pj.toFixed(1)}%)</strong>Below target. Aim for 75%+ in each upcoming seminar to raise your average. Active recall over passive reading.</div>`);
+    else if(d.pj!==null&&d.pj>=80)s.push(`<div class="sg gd"><strong>✅ STRONG — ${c} (${d.pj.toFixed(1)}%)</strong>Great work. Maintain this standard — it will contribute well to your semester's 10% weight toward the final grade.</div>`);
+  });
+  s.push(`<div class="sg wn"><strong>⚠️ SHARED PAPER — Anatomy, Histology &amp; Embryology</strong>One midterm and one exam covers all three simultaneously. Studying one benefits all three — this is your greatest efficiency opportunity. Prioritise these subjects together.</div>`);
+  s.push(`<div class="sg gd"><strong>🎯 PROFESSIONAL EXAM VISION</strong>3 semesters = 30% of your total grade. Professional Exam = 70%. Build deep conceptual understanding now — connect Biochemistry to Physiology to Anatomy — so the Professional feels like revision, not a first encounter.</div>`);
+  return s.join('')||'<div class="ald">Add more grades for personalised suggestions.</div>';
+}
+function renderSemCov(){
+  const el=document.getElementById('semcov');if(!el)return;
+  el.innerHTML=CRS.map(c=>{const d=getCourseData(c);const cl=CL[c];const p=d.sA||0;
+    return `<div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06)"><div style="width:20px;text-align:center;font-size:13px">${IC[c]}</div><div style="width:125px;font-size:12px;font-weight:700">${c}</div><div style="flex:1"><div class="gbrt" style="height:5px"><div class="gbrf" style="width:${p}%;background:${cl}"></div></div></div><div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${GC(d.sA)};width:36px;text-align:right">${d.sA!==null?d.sA.toFixed(0)+'%':'—'}</div><div style="width:62px;text-align:right"><span class="bdg bb">${d.s.length} logged</span></div></div>`;
+  }).join('');
+}
+function calcProj(){
+  const c=document.getElementById('pjco').value;const target=parseFloat(document.getElementById('pjt').value);
+  const res=document.getElementById('pjres');if(!c||isNaN(target)){res.style.display='none';return;}
+  const d=getCourseData(c);const sP=(d.sA||0)*.25;const mP=(d.mA||0)*.25;const needed=(target-sP-mP)/.50;
+  res.style.display='block';const fc=(target*.10).toFixed(2);
+  if(needed<=0)res.innerHTML=`<span style="color:#3fb950">✅ Already secured ${target}%+ in ${c} from seminar and midterm scores alone!</span><br><small style="color:#7d8590">This semester contributes <strong>${fc} pts</strong> toward your final 100-point grade.</small>`;
+  else if(needed>100)res.innerHTML=`<span style="color:#f85149">❌ Cannot reach ${target}% in ${c} even with a perfect exam. Sem avg: ${d.sA!==null?d.sA.toFixed(1)+'%':'not logged'}, Mid avg: ${d.mA!==null?d.mA.toFixed(1)+'%':'not logged'}.</span>`;
+  else res.innerHTML=`<div>To hit <strong>${target}%</strong> in <strong>${c}</strong>, you need <strong style="font-size:17px;color:${GC(needed)}">${needed.toFixed(1)}%</strong> in the final exam. ${needed<60?'✅ Very achievable!':needed<75?'⚠️ Solid preparation needed.':'🚨 Intensive study required.'}</div><div style="font-size:11px;color:#7d8590;font-family:'JetBrains Mono',monospace;margin-top:7px;line-height:1.8">Seminar contribution: ${sP.toFixed(1)} pts | Midterm contribution: ${mP.toFixed(1)} pts<br>Exam needed: ${needed.toFixed(1)}% × 50% = ${(needed*.5).toFixed(1)} pts<br><span style="color:#58a6ff">Semester ${target}% × 10% = <strong>${fc} pts</strong> toward final grade</span></div>`;
+}
+
+// ===== TIMETABLE =====
+function addTT(){
+  const co=document.getElementById('ttco').value;const d=parseInt(document.getElementById('ttd').value);
+  const t=parseInt(document.getElementById('ttt').value);const ty=document.getElementById('ttty').value;const v=document.getElementById('ttv').value||'TBA';
+  if(!co){alert('Select a course');return;}
+  tt=tt.filter(x=>!(x.d===d&&x.t===t));tt.push({co,d,t,ty,v});saveData();renderTT();showMsg('✅ Added to schedule!');
+}
+function renderTT(){
+  const g=document.getElementById('ttgrid');
+  let h='<div class="tth" style="font-size:9px">Time</div>'+DWK.map(d=>`<div class="tth">${d}</div>`).join('');
+  for(let t=0;t<TMS.length;t++){
+    h+=`<div class="ttt">${TMS[t].replace('–','–<br>')}</div>`;
+    for(let d=0;d<5;d++){
+      const sl=tt.find(x=>x.d===d&&x.t===t);
+      if(sl){const cl=CL[sl.co];h+=`<div class="ttcell"><div class="ttcls" style="background:${cl}15;border:1px solid ${cl}33;color:${cl}">${IC[sl.co]} ${sl.co.split(' ')[0]}<br><span style="opacity:.65;font-size:9px">${sl.ty}</span></div></div>`;}
+      else h+=`<div class="ttcell"></div>`;
+    }
+  }
+  g.innerHTML=h;
+}
+
+// ===== STUDY PLAN =====
+async function genPlan(){
+  const out=document.getElementById('planout');const upEl=document.getElementById('upsem');
+  const ti=new Date().getDay();const todayIdx=ti===0?6:ti-1;
+  const upS=tt.filter(x=>x.ty==='Seminar'&&x.d>=todayIdx).slice(0,4);
+  upEl.innerHTML=upS.length?upS.map(s=>`<div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06)"><div style="font-size:14px">${IC[s.co]}</div><div><div style="font-size:12px;font-weight:700">${s.co} Seminar</div><div style="font-size:11px;color:#7d8590">${DWK[s.d]} · ${TMS[s.t]} · ${s.v}</div></div><span class="bdg bb" style="margin-left:auto">Prepare!</span></div>`).join(''):'<div style="color:#7d8590;font-size:12px;padding:5px 0">Add timetable to see upcoming seminars.</div>';
+  if(!gs.length&&!tt.length){out.innerHTML='<div class="ald">Add grades and timetable first.</div>';return;}
+  out.innerHTML='<div class="ald plsng">📅 Generating your personalised 7-day plan...</div>';
+  const weak=CRS.filter(c=>{const d=getCourseData(c);return d.pj!==null&&d.pj<70;}).join(', ')||'None below 70%';
+  const upN=upS.map(s=>s.co).join(', ')||'None scheduled';
+  const prompt=`Create a 7-day study plan for a Year 2 Biomedical Sciences student at UTG.\nWeak courses (below 70%): ${weak}\nUpcoming seminars: ${upN}\nNote: Anatomy/Histology/Embryology share same midterm+exam paper — studying one benefits all three.\nGrade structure: seminar avg 25% + midterm avg 25% + exam 50% = semester × 10% of final grade.\n\nJSON only: {"days":[{"day":"Monday","tasks":[{"time":"Morning","subject":"Course","task":"Specific task","priority":"high|medium|low"}]}]}\n7 days, 2-3 tasks each. Be specific and practical.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const parsed=JSON.parse(data.content.map(i=>i.text||'').join('').replace(/```json|```/g,'').trim());
+    const bc={high:'ur',medium:'wn',low:'gd'};
+    out.innerHTML=parsed.days.map(day=>`<div class="pdayh">${day.day}</div>${day.tasks.map(t=>`<div class="sg ${bc[t.priority]}"><strong>${t.time} — ${t.subject}</strong>${t.task}</div>`).join('')}`).join('');
+  }catch(e){out.innerHTML=localPlan(weak);}
+}
+function localPlan(w){
+  const wa=w.split(', ').filter(c=>c!=='None below 70%'&&c.length);const all=wa.length?wa:CRS.slice(0,4);
+  return DWK.concat(['Saturday','Sunday']).map((day,i)=>{
+    const c1=all[i%all.length];const c2=all[(i+1)%all.length];
+    return `<div class="pdayh">${day}</div><div class="sg ur"><strong>Morning — ${c1}</strong>Review seminar notes thoroughly. Every seminar feeds into the averaged 25% — solid preparation each time is critical.</div><div class="sg wn"><strong>Afternoon — ${c2}</strong>Work through midterm-style questions. Anatomy/Histology/Embryology share the same paper — studying one benefits all three.</div>${i<5?`<div class="sg gd"><strong>Evening — Active Recall</strong>15 minutes: close your notes and write down everything you remember from today's study. This cements long-term retention.</div>`:''}`
+  }).join('');
+}
+
+// ===== MOTIVATION =====
+function renderMot(){
+  const q=QTS[new Date().getDate()%QTS.length];
+  ['dqtext','motqt'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=`"${q.t}"`;});
+  ['dqauth','motau'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=`— ${q.a}`;});
+  const mg=document.getElementById('motgrid');
+  if(mg)mg.innerHTML=MOTS.map(m=>`<div class="motcard ${m.c}"><div class="motic">${m.icon}</div><div class="motq">"${m.q}"</div><div class="mota">— ${m.a}</div></div>`).join('');
+}
+
+// ===== EDIT GRADE =====
+function openEdit(id){
+  const g=gs.find(x=>x.id===id);if(!g)return;
+  document.getElementById('editid').value=id;
+  document.getElementById('editco').value=g.course+(g.shared?' (Shared — all 3 courses will update)':'');
+  document.getElementById('editty').value=g.type;
+  document.getElementById('edittp').value=g.topic;
+  document.getElementById('editsc').value=g.score;
+  document.getElementById('editerr').style.display='none';
+  document.getElementById('editmod').style.display='flex';
+}
+function saveEdit(){
+  const id=parseFloat(document.getElementById('editid').value);
+  const sc=parseFloat(document.getElementById('editsc').value);
+  const tp=document.getElementById('edittp').value.trim();
+  const er=document.getElementById('editerr');
+  if(isNaN(sc)||sc<0||sc>100){er.textContent='❌ Enter a valid score between 0 and 100.';er.style.display='block';return;}
+  const g=gs.find(x=>x.id===id);
+  if(g&&g.shared&&SHD.includes(g.course)){
+    // Update all shared entries with same type+date+old score
+    gs.forEach(x=>{if(x.shared&&SHD.includes(x.course)&&x.type===g.type&&x.date===g.date&&x.score===g.score&&x.topic===g.topic){x.score=sc;if(tp)x.topic=tp;}});
+  }else{
+    const entry=gs.find(x=>x.id===id);if(entry){entry.score=sc;if(tp)entry.topic=tp;}
+  }
+  saveData();document.getElementById('editmod').style.display='none';
+  renderCo();renderOv();showMsg('✅ Grade updated!');
+}
+
+// ===== INIT =====
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    const loginVis=document.getElementById('lp').style.display!=='none';
+    if(loginVis){const upVis=document.getElementById('aup').style.display!=='none';upVis?doRegister():doLogin();}
+  }
+});
+// Auto-login if session exists
+const existing=gCU();
+if(existing){const us=gU();if(us[existing.email]&&us[existing.email].pw===existing.pw)enterPortal(us[existing.email]);}
+</script>
+</body>
+</html>
